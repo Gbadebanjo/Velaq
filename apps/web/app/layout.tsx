@@ -12,8 +12,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Marks that JavaScript runs, so scroll-in animations only hide content when they can reveal it. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Marks that JavaScript runs, so scroll-in animations only hide content when they can reveal it.
+            If the app's scripts haven't started the animations within 2.5 seconds (slow network, blocked
+            scripts, older or in-app browsers), the mark is removed and everything shows plainly. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!d.classList.contains('revealing'))d.classList.remove('js')},2500)",
+          }}
+        />
       </head>
       <body>{children}</body>
     </html>
