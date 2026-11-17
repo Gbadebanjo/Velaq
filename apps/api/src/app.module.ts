@@ -11,6 +11,12 @@ import { GoalService } from "./money/goals.js";
 import { GoalsController } from "./money/goals.controller.js";
 import { TasksController } from "./tasks/tasks.controller.js";
 import { TaskService } from "./tasks/tasks.service.js";
+import { NotesController } from "./notes/notes.controller.js";
+import { NoteService } from "./notes/notes.service.js";
+import { CalendarController } from "./calendar/calendar.controller.js";
+import { CalendarService } from "./calendar/calendar.service.js";
+import { VaultController } from "./vault/vault.controller.js";
+import { VaultService } from "./vault/vault.service.js";
 import { MoneyController } from "./money/money.controller.js";
 import { MoneyService } from "./money/money.service.js";
 import { ProfileController } from "./profile/profile.controller.js";
@@ -38,9 +44,9 @@ const entitlementStore: NonNullable<ModuleMetadata["providers"]>[number] =
 @Module({
   imports: [IdentityModule.forPlane(plane), ...(plane === "personal" ? [SpaceModule] : [])],
   // Personal features. Each is registered only on the Personal API.
-  controllers: [AppController, ...(plane === "personal" ? [ProfileController, TailorController, MoneyController, BudgetsController, GoalsController, TasksController] : [])],
+  controllers: [AppController, ...(plane === "personal" ? [ProfileController, TailorController, MoneyController, BudgetsController, GoalsController, TasksController, NotesController, CalendarController, VaultController] : [])],
   providers: [
-    ...(plane === "personal" ? [ProfileService, VersionService, MoneyService, BudgetService, GoalService, TaskService] : []),
+    ...(plane === "personal" ? [ProfileService, VersionService, MoneyService, BudgetService, GoalService, TaskService, NoteService, CalendarService, VaultService] : []),
     // The AI gateway: null until ANTHROPIC_API_KEY is set, and AI features then say they aren't set up.
     { provide: AI_CLIENT, useFactory: () => aiFromEnv() },
     entitlementStore,

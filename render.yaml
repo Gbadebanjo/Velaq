@@ -37,7 +37,8 @@ services:
       # Password for the velaq_app database role. Generated once by Render; long enough for Neon's rules.
       - key: VELAQ_APP_PASSWORD
         generateValue: true
-      # Secret for hashing email codes. Generated once by Render.
+      # Secret for hashing email codes. Generated once by Render. It also seals Document Vault files
+      # (unless VAULT_KEY is set), so never change it once documents are stored.
       - key: AUTH_SECRET
         generateValue: true
       # Shared with the website (Vercel) so the API can rate-limit per visitor. Copy it to Vercel too.

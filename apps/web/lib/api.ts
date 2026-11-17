@@ -18,11 +18,13 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
  * address, with the shared WEB_API_KEY, so the API's rate limits apply per visitor rather than to
  * the website as a whole.
  */
-export async function apiFetch(method: Method, path: string, opts: { body?: unknown; token?: string } = {}): Promise<Response> {
+export async function apiFetch(method: Method, path: string, opts: { body?: unknown; token?: string; raw?: ArrayBuffer } = {}): Promise<Response> {
   const h = await headers();
   const clientIp = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
   const reqHeaders: Record<string, string> = {};
   if (opts.body !== undefined) reqHeaders["content-type"] = "application/json";
+  // A file's bytes, sent as they are (the Document Vault).
+  if (opts.raw) reqHeaders["content-type"] = "application/octet-stream";
   if (opts.token) reqHeaders.authorization = `Bearer ${opts.token}`;
   if (process.env.WEB_API_KEY && clientIp) {
     reqHeaders["x-velaq-web-key"] = process.env.WEB_API_KEY;
@@ -34,7 +36,7 @@ export async function apiFetch(method: Method, path: string, opts: { body?: unkn
     return await fetch(`${base()}${path}`, {
       method,
       headers: reqHeaders,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      body: opts.raw ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });

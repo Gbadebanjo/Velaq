@@ -1,6 +1,6 @@
 /** velaq_personal: one row-level-secured space per individual (space_id). No organisation data lives here. */
 import { sql } from "drizzle-orm";
-import { type AnyPgColumn, boolean, char, check, date, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, boolean, char, check, customType, date, index, integer, jsonb, numeric, pgTable, text, time, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, scopeColumn } from "./columns.js";
 import { auditLogTable, featureEntitlementsTable, outboxEventsTable } from "./shared.js";
 
@@ -365,3 +365,117 @@ export const tasks = pgTable(
     index("tasks_list_idx").on(t.spaceId, t.listId),
   ],
 );
+
+// ---- Notes (PER-031) ---------------------------------------------------------------------------------
+// Quick notes: text, a checklist, or both, with a colour, tags and pinning. Removing a note moves it to
+// the Trash (deleted_at), where it can be brought back for 30 days; the app's database user can't delete.
+
+export const NOTE_COLORS = ["blue", "green", "yellow", "orange", "pink", "purple", "grey"] as const;
+
+export const notes = pgTable(
+  "notes",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: scopeColumn("space_id", () => spaces.id),
+    title: text("title").notNull().default(""),
+    body: text("body").notNull().default(""),
+    /** Checklist items: [{ id, text, done }]. */
+    items: jsonb("items").notNull().default(sql`'[]'::jsonb`),
+    color: text("color"),
+    pinned: boolean("pinned").notNull().default(false),
+    tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
+    archived: boolean("archived").notNull().default(false),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("notes_title_ck", sql`char_length(${t.title}) <= 200`),
+    check("notes_body_ck", sql`char_length(${t.body}) <= 20000`),
+    check("notes_items_ck", sql`jsonb_typeof(${t.items}) = 'array' AND jsonb_array_length(${t.items}) <= 200`),
+    check("notes_not_empty_ck", sql`char_length(${t.title}) > 0 OR char_length(${t.body}) > 0 OR jsonb_array_length(${t.items}) > 0`),
+    check("notes_color_ck", sql`${t.color} IS NULL OR ${t.color} IN ('blue','green','yellow','orange','pink','purple','grey')`),
+    check("notes_tags_ck", sql`cardinality(${t.tags}) <= 10`),
+    index("notes_recent_idx").on(t.spaceId, t.updatedAt).where(sql`${t.deletedAt} IS NULL`),
+  ],
+);
+
+// ---- Calendar (PER-032) ------------------------------------------------------------------------------
+// Personal events. Dates and times are Lagos wall-clock times. An event with no start time lasts all
+// day; one that repeats is stored once and its occurrences are worked out when the calendar is read.
+
+export const calendarEvents = pgTable(
+  "calendar_events",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: scopeColumn("space_id", () => spaces.id),
+    title: text("title").notNull(),
+    startsOn: date("starts_on").notNull(),
+    startTime: time("start_time"),
+    endsOn: date("ends_on").notNull(),
+    endTime: time("end_time"),
+    location: text("location").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    /** null, or daily | weekly | monthly | yearly. */
+    repeat: text("repeat"),
+    color: text("color"),
+    deleted: boolean("deleted").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("calendar_events_title_ck", sql`char_length(${t.title}) BETWEEN 1 AND 200`),
+    check("calendar_events_location_ck", sql`char_length(${t.location}) <= 200`),
+    check("calendar_events_notes_ck", sql`char_length(${t.notes}) <= 2000`),
+    check("calendar_events_order_ck", sql`${t.endsOn} >= ${t.startsOn}`),
+    check("calendar_events_times_ck", sql`(${t.startTime} IS NULL) = (${t.endTime} IS NULL) AND (${t.startTime} IS NULL OR ${t.endsOn} > ${t.startsOn} OR ${t.endTime} >= ${t.startTime})`),
+    check("calendar_events_repeat_ck", sql`${t.repeat} IS NULL OR ${t.repeat} IN ('daily','weekly','monthly','yearly')`),
+    check("calendar_events_color_ck", sql`${t.color} IS NULL OR ${t.color} IN ('blue','green','yellow','orange','pink','purple','grey')`),
+    index("calendar_events_when_idx").on(t.spaceId, t.startsOn).where(sql`NOT ${t.deleted}`),
+  ],
+);
+
+// ---- Document Vault (PER-002) -----------------------------------------------------------------------
+// Personal documents: IDs, certificates, contracts, receipts. The file's details live in vault_files;
+// its bytes, encrypted by the API (AES-256-GCM) before they reach the database, live in vault_blobs.
+// Removing a document marks it deleted and erases its bytes. Stored in Postgres for now (free); the
+// blob table is the one place to change when files move to object storage.
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+export const VAULT_CATEGORIES = ["id", "certificate", "contract", "receipt", "other"] as const;
+export const VAULT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"] as const;
+
+export const vaultFiles = pgTable(
+  "vault_files",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: scopeColumn("space_id", () => spaces.id),
+    name: text("name").notNull(),
+    category: text("category").notNull().default("other"),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    expiresOn: date("expires_on"),
+    notes: text("notes").notNull().default(""),
+    /** Which encryption key the bytes were sealed with, so keys can be rotated later. */
+    keyVersion: integer("key_version").notNull().default(1),
+    deleted: boolean("deleted").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("vault_files_name_ck", sql`char_length(${t.name}) BETWEEN 1 AND 120`),
+    check("vault_files_category_ck", sql`${t.category} IN ('id','certificate','contract','receipt','other')`),
+    check("vault_files_type_ck", sql`${t.contentType} IN ('application/pdf','image/jpeg','image/png','image/webp','application/vnd.openxmlformats-officedocument.wordprocessingml.document')`),
+    check("vault_files_size_ck", sql`${t.sizeBytes} BETWEEN 1 AND 4194304`),
+    check("vault_files_notes_ck", sql`char_length(${t.notes}) <= 500`),
+    index("vault_files_live_idx").on(t.spaceId, t.createdAt).where(sql`NOT ${t.deleted}`),
+  ],
+);
+
+export const vaultBlobs = pgTable("vault_blobs", {
+  fileId: uuid("file_id").primaryKey().references(() => vaultFiles.id),
+  spaceId: scopeColumn("space_id", () => spaces.id),
+  data: bytea("data").notNull(),
+});

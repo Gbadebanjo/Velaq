@@ -78,6 +78,27 @@
       "when": 1794846422667,
       "tag": "0010_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794874733612,
+      "tag": "0011_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794875261753,
+      "tag": "0012_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794875612144,
+      "tag": "0013_document_vault",
+      "breakpoints": true
     }
   ]
 }
