@@ -17,7 +17,8 @@ export default async function AppHome() {
   const groups = personalFeatures(data);
   const all = groups.flatMap((g) => g.features);
   const ready = all.filter((f) => f.state === "ready");
-  const firstWave = all.filter((f) => (PERSONAL_FIRST_WAVE as readonly string[]).includes(f.id));
+  // Only what isn't open yet: features already in use are listed above.
+  const firstWave = all.filter((f) => f.state !== "ready" && (PERSONAL_FIRST_WAVE as readonly string[]).includes(f.id));
   const name = user ? callName(user) : "there";
 
   return (
@@ -52,8 +53,9 @@ export default async function AppHome() {
         </section>
       ) : null}
 
+      {firstWave.length > 0 ? (
       <section className="home-section">
-        <h2>Coming first</h2>
+        <h2>On the way</h2>
         <p className="home-note">These open in your space as each one is finished. Nothing to set up.</p>
         <div className="tile-grid">
           {firstWave.map((f, i) => (
@@ -65,6 +67,7 @@ export default async function AppHome() {
           ))}
         </div>
       </section>
+      ) : null}
     </div>
   );
 }

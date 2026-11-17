@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { BUDGETS_PATH, type BudgetAlert, type BudgetMonth, GOALS_PATH, type Goal, MONEY_PATH, type MoneySetup, type Summary, type Transaction, alertText, dayName, money, monthName, today } from "../../../lib/money";
 import { moneyCall } from "./actions";
 
@@ -10,6 +11,9 @@ type Kind = Transaction["kind"];
 export function MoneyBoard({ setup, summary, transactions, month, budgets, goals }: { setup: MoneySetup; summary: Summary; transactions: Transaction[]; month: string; budgets: BudgetMonth | null; goals: Goal[] | null }) {
   const [editing, setEditing] = useState<Transaction | "new" | null>(null);
   const [alert, setAlert] = useState<BudgetAlert | null>(null);
+  // The floating add button is placed on <body>: inside the animated page it would scroll away with it.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const watch = budgets?.items.filter((b) => b.state !== "ok") ?? [];
   const opener = useRef<HTMLElement | null>(null);
   const home = setup.homeCurrency;
@@ -109,6 +113,16 @@ export function MoneyBoard({ setup, summary, transactions, month, budgets, goals
         </section>
       </div>
 
+      {/* Phones: a floating add button, so adding an entry never means scrolling past the charts. */}
+      {mounted
+        ? createPortal(
+            <button type="button" className="fab" onClick={(e) => open("new", e.currentTarget)}>
+              <span aria-hidden="true">+</span> Add entry
+            </button>,
+            document.body,
+          )
+        : null}
+      <span className="fab-room" aria-hidden="true" />
       <section className="panel" aria-labelledby="entries">
         <div className="panel-head">
           <h2 id="entries">Entries</h2>
