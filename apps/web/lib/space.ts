@@ -53,7 +53,8 @@ export function personalFeatures(data: SpaceData | null): { group: string; featu
   const views: FeatureView[] = shown.map((f) => {
     const above = (RANK[f.plan] ?? 0) > (RANK[plan] ?? 0);
     const usable = byId.get(f.id)?.usable ?? false;
-    const state: FeatureState = above ? "upgrade" : usable ? "ready" : "soon";
+    // A feature open to this person is ready even above their plan (plans are open while Velaq is in testing).
+    const state: FeatureState = usable ? "ready" : above ? "upgrade" : "soon";
     const label = state === "upgrade" ? PLAN_NAME[f.plan as PlanId] : state === "ready" ? "Open" : "Soon";
     return { ...f, group: GROUP_LABEL[f.group] ?? f.group, state, label, href: `/app/${featureSlug(f.name)}` };
   });

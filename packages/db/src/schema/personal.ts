@@ -479,3 +479,120 @@ export const vaultBlobs = pgTable("vault_blobs", {
   spaceId: scopeColumn("space_id", () => spaces.id),
   data: bytea("data").notNull(),
 });
+
+// ---- Freelance & Side Hustle (PER-020 Invoicing, PER-021 Clients, PER-022 Freelance Income Records) ----
+// Clients, invoices and their payments. A payment can also be recorded as income in Income & Expense
+// (transaction_id), which is how freelance income reaches the Money Journal. The person's own bank
+// account number is sealed by the API before it is stored.
+
+export const freelanceSettings = pgTable(
+  "freelance_settings",
+  {
+    spaceId: scopeColumn("space_id", () => spaces.id).primaryKey(),
+    businessName: text("business_name").notNull().default(""),
+    email: text("email").notNull().default(""),
+    phone: text("phone").notNull().default(""),
+    address: text("address").notNull().default(""),
+    bankName: text("bank_name").notNull().default(""),
+    accountName: text("account_name").notNull().default(""),
+    accountNumberSealed: bytea("account_number_sealed"),
+    payLink: text("pay_link").notNull().default(""),
+    invoicePrefix: text("invoice_prefix").notNull().default("INV"),
+    nextNumber: integer("next_number").notNull().default(1),
+    dueDays: integer("due_days").notNull().default(14),
+    currency: char("currency", { length: 3 }).notNull().default("NGN"),
+    taxName: text("tax_name").notNull().default("VAT"),
+    taxRate: numeric("tax_rate", { precision: 5, scale: 2 }),
+    terms: text("terms").notNull().default(""),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("freelance_settings_prefix_ck", sql`${t.invoicePrefix} ~ '^[A-Z0-9-]{1,10}$'`),
+    check("freelance_settings_next_ck", sql`${t.nextNumber} >= 1`),
+    check("freelance_settings_due_ck", sql`${t.dueDays} BETWEEN 0 AND 365`),
+    check("freelance_settings_tax_ck", sql`${t.taxRate} IS NULL OR ${t.taxRate} BETWEEN 0 AND 100`),
+    check("freelance_settings_text_ck", sql`char_length(${t.businessName}) <= 120 AND char_length(${t.address}) <= 300 AND char_length(${t.terms}) <= 1000 AND char_length(${t.payLink}) <= 300`),
+  ],
+);
+
+export const clients = pgTable(
+  "clients",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: scopeColumn("space_id", () => spaces.id),
+    name: text("name").notNull(),
+    company: text("company").notNull().default(""),
+    email: text("email").notNull().default(""),
+    phone: text("phone").notNull().default(""),
+    address: text("address").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    archived: boolean("archived").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("clients_name_ck", sql`char_length(${t.name}) BETWEEN 1 AND 120`),
+    check("clients_text_ck", sql`char_length(${t.company}) <= 120 AND char_length(${t.email}) <= 200 AND char_length(${t.phone}) <= 40 AND char_length(${t.address}) <= 300 AND char_length(${t.notes}) <= 2000`),
+  ],
+);
+
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: scopeColumn("space_id", () => spaces.id),
+    clientId: uuid("client_id").notNull().references(() => clients.id),
+    number: text("number").notNull(),
+    /** draft | sent | paid | void. "Overdue" and "part paid" are worked out from dates and payments. */
+    status: text("status").notNull().default("draft"),
+    currency: char("currency", { length: 3 }).notNull(),
+    issueDate: date("issue_date").notNull(),
+    dueDate: date("due_date").notNull(),
+    /** Lines: [{ id, description, quantity, unitPrice }]. */
+    items: jsonb("items").notNull(),
+    taxName: text("tax_name").notNull().default("VAT"),
+    taxRate: numeric("tax_rate", { precision: 5, scale: 2 }),
+    subtotal: numeric("subtotal", { precision: 19, scale: 2 }).notNull(),
+    tax: numeric("tax", { precision: 19, scale: 2 }).notNull(),
+    total: numeric("total", { precision: 19, scale: 2 }).notNull(),
+    notes: text("notes").notNull().default(""),
+    shareToken: text("share_token").unique(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("invoices_status_ck", sql`${t.status} IN ('draft','sent','paid','void')`),
+    check("invoices_dates_ck", sql`${t.dueDate} >= ${t.issueDate}`),
+    check("invoices_items_ck", sql`jsonb_typeof(${t.items}) = 'array' AND jsonb_array_length(${t.items}) BETWEEN 1 AND 50`),
+    check("invoices_total_ck", sql`${t.subtotal} >= 0 AND ${t.tax} >= 0 AND ${t.total} = ${t.subtotal} + ${t.tax}`),
+    check("invoices_notes_ck", sql`char_length(${t.notes}) <= 1000`),
+    uniqueIndex("invoices_number_uq").on(t.spaceId, t.number),
+    index("invoices_client_idx").on(t.spaceId, t.clientId),
+  ],
+);
+
+export const invoicePayments = pgTable(
+  "invoice_payments",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: scopeColumn("space_id", () => spaces.id),
+    invoiceId: uuid("invoice_id").notNull().references(() => invoices.id),
+    paidOn: date("paid_on").notNull(),
+    amount: numeric("amount", { precision: 19, scale: 2 }).notNull(),
+    /** transfer | cash | card | paystack | other */
+    method: text("method").notNull().default("transfer"),
+    note: text("note").notNull().default(""),
+    /** The income entry in Income & Expense, when the payment was recorded there too. */
+    transactionId: uuid("transaction_id").references(() => moneyTransactions.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("invoice_payments_amount_ck", sql`${t.amount} > 0`),
+    check("invoice_payments_method_ck", sql`${t.method} IN ('transfer','cash','card','paystack','other')`),
+    check("invoice_payments_note_ck", sql`char_length(${t.note}) <= 200`),
+    index("invoice_payments_invoice_idx").on(t.spaceId, t.invoiceId),
+  ],
+);

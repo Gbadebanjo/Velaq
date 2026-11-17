@@ -198,8 +198,10 @@ function EntryDialog({ setup, entry, onClose, onSaved, goals }: { setup: MoneySe
     categoryId: entry?.categoryId ?? "",
     fxRate: entry && entry.fxRate !== "1" && Number(entry.fxRate) !== 1 ? String(Number(entry.fxRate)) : "",
     note: entry?.note ?? "",
-    tags: entry?.tags.join(", ") ?? "",
+    // "business" is shown as the Business cost tick below, not as a typed tag.
+    tags: entry?.tags.filter((t) => t !== "business").join(", ") ?? "",
   });
+  const [business, setBusiness] = useState(entry?.tags.includes("business") ?? false);
   const [saGoal, setSaGoal] = useState(entry?.setAside?.goalId ?? "");
   const [saAmount, setSaAmount] = useState(entry?.setAside ? String(Number(entry.setAside.amount)) : "");
   const goalChoices = goals?.filter((g) => !g.archived || g.id === entry?.setAside?.goalId) ?? [];
@@ -234,7 +236,7 @@ function EntryDialog({ setup, entry, onClose, onSaved, goals }: { setup: MoneySe
         toAmount: needsToAmount ? f.toAmount : null,
         fxRate: needsRate ? f.fxRate : null,
         note: f.note,
-        tags: f.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        tags: [...new Set([...f.tags.split(",").map((t) => t.trim()).filter(Boolean), ...(business && kind !== "transfer" ? ["business"] : [])])],
         // Only sent when Savings Goals is on; otherwise whatever was set aside is left alone.
         ...(goals && kind === "income" ? { setAside: saGoal ? { goalId: saGoal, amount: saAmount } : null } : {}),
       };
@@ -343,6 +345,12 @@ function EntryDialog({ setup, entry, onClose, onSaved, goals }: { setup: MoneySe
           ) : null}
 
           {field("note", "Note (optional)", <input id={`${id}-note`} value={f.note} maxLength={200} onChange={(e) => set("note", e.target.value)} placeholder={kind === "expense" ? "e.g. Lunch with team" : ""} />)}
+          {kind !== "transfer" ? (
+            <label className="check">
+              <input type="checkbox" checked={business} onChange={(e) => setBusiness(e.target.checked)} />
+              <span>{kind === "expense" ? "Business cost" : "Business income"} <span className="muted small">(counts in Freelance Income)</span></span>
+            </label>
+          ) : null}
           {field("tags", "Tags (optional)", <input id={`${id}-tags`} value={f.tags} onChange={(e) => set("tags", e.target.value)} placeholder="e.g. work, wedding" />, "Separate tags with commas.")}
 
           {message ? <p className="form-error" role="alert">{message}</p> : null}

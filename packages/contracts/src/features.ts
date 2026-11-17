@@ -85,6 +85,6 @@ export const PERSONAL_FIRST_WAVE = [
 ] as const;
 
 /** Features released and switchable today. Everything else is registered but not yet released. */
-export const RELEASED_FEATURE_IDS: ReadonlySet<string> = new Set<string>(["PER-001", "PER-010", "PER-011", "PER-012", "PER-030", "PER-031", "PER-032", "PER-002"]);
+export const RELEASED_FEATURE_IDS: ReadonlySet<string> = new Set<string>(["PER-001", "PER-010", "PER-011", "PER-012", "PER-030", "PER-031", "PER-032", "PER-002", "PER-020", "PER-021", "PER-022"]);
 
 export const featureById = (id: string): FeatureDef | undefined => FEATURES.find((f) => f.id === id);

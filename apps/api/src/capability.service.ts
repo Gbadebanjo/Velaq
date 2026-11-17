@@ -14,7 +14,11 @@ export class CapabilityService {
   /** Allowed is supplied by the authorisation layer; until that exists, callers pass it explicitly. */
   async check(tenantId: string, featureId: string, allowed: boolean): Promise<CapabilityResult & { featureId: string }> {
     if (!featureById(featureId)) return { featureId, usable: false, denial: "not_released", enhancements: [] };
-    const s = await this.store.get(tenantId, featureId);
+    let s = await this.store.get(tenantId, featureId);
+    // While Velaq is in testing (ENFORCE_PLAN_LIMITS not "on"), every Personal plan's features are open
+    // to everyone. A feature someone switched off stays off.
+    const f = featureById(featureId)!;
+    if (!s.entitled && f.product === "personal" && f.plan !== "free" && plansOpen()) s = { entitled: true, enabled: true };
     return {
       featureId,
       ...evaluateCapability({
@@ -26,3 +30,6 @@ export class CapabilityService {
     };
   }
 }
+
+/** Paid plans can't be bought yet, so their features stay open until ENFORCE_PLAN_LIMITS=on. */
+export const plansOpen = (env: NodeJS.ProcessEnv = process.env) => env.ENFORCE_PLAN_LIMITS !== "on";

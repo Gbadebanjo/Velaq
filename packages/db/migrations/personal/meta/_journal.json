@@ -99,6 +99,13 @@
       "when": 1794875612144,
       "tag": "0013_document_vault",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794924409158,
+      "tag": "0014_freelance",
+      "breakpoints": true
     }
   ]
 }
