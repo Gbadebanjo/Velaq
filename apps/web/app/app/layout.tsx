@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { callName, currentUser, fullName } from "../../lib/session";
 import { PLAN_NAME, getSpace, personalFeatures } from "../../lib/space";
+import { PwaSetup } from "./_pwa/PwaSetup";
 import { Shell } from "./_shell/Shell";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       name={fullName(user)}
       initials={initialsOf(user.firstName, user.lastName, callName(user))}
       planName={PLAN_NAME[data?.space.plan ?? "free"]} groups={personalFeatures(data)}>
+      <PwaSetup />
       {children}
     </Shell>
   );

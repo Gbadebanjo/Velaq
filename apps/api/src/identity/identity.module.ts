@@ -48,7 +48,7 @@ export class IdentityModule {
         IdentityService,
         { provide: APP_GUARD, useClass: AuthGuard },
       ],
-      exports: [IdentityService],
+      exports: [IdentityService, MAILER],
     };
   }
 }

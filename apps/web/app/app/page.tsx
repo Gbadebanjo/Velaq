@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { callName, currentUser } from "../../lib/session";
 import { PLAN_NAME, getSpace, personalFeatures } from "../../lib/space";
+import { InstallCard } from "./_pwa/InstallCard";
 import { GroupIcon } from "./_shell/icons";
 
 export const metadata: Metadata = { title: "Home · Velaq" };
@@ -38,6 +39,8 @@ export default async function AppHome() {
           <div><strong>{all.filter((f) => f.state === "soon").length}</strong><span>on the way</span></div>
         </div>
       </section>
+
+      <InstallCard />
 
       {ready.length > 0 ? (
         <section className="home-section">

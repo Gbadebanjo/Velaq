@@ -596,3 +596,33 @@ export const invoicePayments = pgTable(
     index("invoice_payments_invoice_idx").on(t.spaceId, t.invoiceId),
   ],
 );
+
+// ---- Reminders (FND-016 Notifications, first slice) ------------------------------------------------
+// A morning summary of the day (tasks, events, expiring documents, invoices), sent as a phone
+// notification to each device that turned them on, and/or by email. last_digest_on makes it once a day.
+
+export const notificationSettings = pgTable("notification_settings", {
+  spaceId: scopeColumn("space_id", () => spaces.id).primaryKey(),
+  pushDigest: boolean("push_digest").notNull().default(true),
+  emailDigest: boolean("email_digest").notNull().default(false),
+  lastDigestOn: date("last_digest_on"),
+  updatedAt: updatedAt(),
+});
+
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: scopeColumn("space_id", () => spaces.id),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    device: text("device").notNull().default(""),
+    createdAt: createdAt(),
+    lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+  },
+  (t) => [
+    check("push_subscriptions_endpoint_ck", sql`${t.endpoint} ~ '^https://' AND char_length(${t.endpoint}) <= 1000`),
+    check("push_subscriptions_keys_ck", sql`char_length(${t.p256dh}) BETWEEN 80 AND 100 AND char_length(${t.auth}) BETWEEN 16 AND 30 AND char_length(${t.device}) <= 120`),
+  ],
+);

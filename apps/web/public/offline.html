@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You're offline · Velaq</title>
+<style>
+  :root { --bg: #f4f7fc; --fg: #0a274b; --muted: #5b6b82; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #071a33; --fg: #eef3fb; --muted: #9fb0c8; } }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font-family: Montserrat, "Segoe UI", Arial, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  img { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { font-size: 1.4rem; margin: 18px 0 6px; }
+  p { color: var(--muted); max-width: 28em; line-height: 1.5; margin: 0 auto 20px; }
+  button { font: 700 1rem inherit; font-family: inherit; color: #fff; background: #1265fc; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #29dba1; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon-192.png" alt="">
+  <h1>You're offline</h1>
+  <p>Velaq needs a connection to show your latest money, tasks and documents. Nothing you saved is lost.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+</body>
+</html>
