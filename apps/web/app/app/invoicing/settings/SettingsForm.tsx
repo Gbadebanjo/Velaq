@@ -22,7 +22,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     start(async () => {
       const r = await freelanceCall<Settings>("PUT", "/v1/freelance/settings", {
         businessName: f.businessName, email: f.email, phone: f.phone, address: f.address,
-        bankName: f.bankName, accountName: f.accountName, accountNumber: f.accountNumber, payLink: f.payLink,
+        bankName: f.bankName, accountName: f.accountName, accountNumber: f.accountNumber,
         invoicePrefix: f.invoicePrefix, nextNumber: Number(f.nextNumber), dueDays: Number(f.dueDays), currency: f.currency,
         taxName: f.taxName, taxRate: f.taxOn ? f.taxRate : null, terms: f.terms,
       });
@@ -30,7 +30,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         setErrors({});
         setMessage("");
         setSaved(true);
-        setF((x) => ({ ...x, accountNumber: "", payLink: r.ok!.payLink }));
+        setF((x) => ({ ...x, accountNumber: "" }));
         router.refresh();
         return;
       }
@@ -77,7 +77,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         </div>
         {field("accountNumber", "Account number", { mode: "numeric", placeholder: settings.accountNumber ? `Saved: ••••${settings.accountNumber.slice(-4)}. Type to change it.` : "10 digits", hint: "Stored encrypted." })}
         {settings.accountNumber ? <button type="button" className="text-btn danger" onClick={() => set("accountNumber", "-")}>{f.accountNumber === "-" ? "Will be removed when you save" : "Remove the saved number"}</button> : null}
-        {field("payLink", "Online payment link (optional)", { mode: "url", placeholder: "e.g. paystack.com/pay/yourname", hint: "From your Paystack, Flutterwave or bank app. Clients get a “Pay online” button." })}
       </section>
 
       <section className="panel">

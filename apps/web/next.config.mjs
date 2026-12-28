@@ -48,5 +48,22 @@ const nextConfig = {
   async rewrites() {
     return { beforeFiles: [{ source: "/", destination: "/site.html" }] };
   },
+  // Keeps older bookmarks and share links working after the slug cleanup.
+  async redirects() {
+    return [
+      { source: "/app/invoicing-payment-links", destination: "/app/invoicing", permanent: true },
+      { source: "/app/invoicing-payment-links/:rest*", destination: "/app/invoicing/:rest*", permanent: true },
+      { source: "/app/income-expense-tracking", destination: "/app/income-expense", permanent: true },
+      { source: "/app/income-expense-tracking/:rest*", destination: "/app/income-expense/:rest*", permanent: true },
+      { source: "/app/savings-goals", destination: "/app/goals", permanent: true },
+      { source: "/app/savings-goals/:rest*", destination: "/app/goals/:rest*", permanent: true },
+      { source: "/app/professional-profile", destination: "/app/profile", permanent: true },
+      { source: "/app/professional-profile/:rest*", destination: "/app/profile/:rest*", permanent: true },
+      { source: "/app/document-vault", destination: "/app/vault", permanent: true },
+      { source: "/app/document-vault/:rest*", destination: "/app/vault/:rest*", permanent: true },
+      { source: "/app/freelance-income-records", destination: "/app/freelance-income", permanent: true },
+      { source: "/app/freelance-income-records/:rest*", destination: "/app/freelance-income/:rest*", permanent: true },
+    ];
+  },
 };
 export default nextConfig;

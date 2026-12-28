@@ -82,7 +82,7 @@ As of 2026-12-28 cleanup PR:
 | Money Circles, Net Worth, Find work, Applications, Upgrade tiles | **Done** — all removed from `hubs.ts` and the home page quick-actions. |
 | Dead file `_proto/logos.ts` | **Done** — deleted. |
 | Dead files `_pwa/InstallCard.tsx`, `_pwa/RemindersPanel.tsx` | **Done** — wired into `/app/me`. |
-| "Payment links" naming | **In progress** — directory rename pending dev-server stop. Constants, hub URLs, catalogue name already updated. |
+| "Payment links" naming | **Done** — directories, constants, URLs, PDF, settings form, public invoice page and `payLink` API field all removed. `pay_link` DB column kept with its empty default for migration-history stability. Redirect block in `next.config.mjs` keeps old URLs alive. |
 | `*.tsbuildinfo` tracked | **Done** — added to `.gitignore`. |
 | Metadata title drift | **Done** — updated to "Run your business. Run your life. One platform." |
 
@@ -103,8 +103,8 @@ As of 2026-12-28 cleanup PR:
 5. **No scheduler.** Every reminder-shaped feature (budgets, invoices, tasks, vault expiry,
    recurring invoices) is blocked on this.
 6. **Cross-feature import.** `clients/ClientBoard.tsx` imports `ClientDialog` from
-   `../invoicing-payment-links/InvoiceEditor` — a layering violation that will get more awkward
-   after the invoicing rename.
+   `../invoicing/InvoiceEditor` — a layering violation that should move into a shared module
+   when Business is added.
 7. **Metadata title drift.** `app/layout.tsx` still says "One Platform. Every Business Function"
    while the product is now framed as "Run your business. Run your life."
 

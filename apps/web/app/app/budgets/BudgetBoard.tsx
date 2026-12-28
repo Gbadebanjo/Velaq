@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { type Budget, type BudgetMonth, MONEY_PATH, money, monthName } from "../../../lib/money";
-import { moneyCall } from "../income-expense-tracking/actions";
+import { moneyCall } from "../income-expense/actions";
 
 type Editing = { budget: Budget | null } | null;
 

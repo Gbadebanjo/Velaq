@@ -12,11 +12,6 @@ const phone = z
   .string()
   .transform((s) => s.replace(/\s+/g, " ").trim())
   .pipe(z.union([z.literal(""), z.string().regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a phone number like 0803 123 4567 or +234 803 123 4567.")]));
-const link = z
-  .string()
-  .trim()
-  .transform((s) => (s && !/^https?:\/\//i.test(s) ? `https://${s}` : s))
-  .pipe(z.union([z.literal(""), z.string().max(300, "Use a shorter link.").url("Enter a web link, like paystack.com/pay/yourname.").refine((u) => /^https:\/\//i.test(u), "Use a link that starts with https://.")]));
 export const day = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date.")
@@ -45,7 +40,6 @@ export const settingsSchema = z.object({
   accountName: tidy(120, "the account name"),
   // Blank keeps the saved number; "-" removes it.
   accountNumber: z.string().transform((s) => s.replace(/\s+/g, "")).pipe(z.union([z.literal(""), z.literal("-"), z.string().regex(/^\d{6,20}$/, "Enter the account number as digits, like 0123456789.")])),
-  payLink: link,
   invoicePrefix: z.string().transform((s) => s.trim().toUpperCase()).pipe(z.string().regex(/^[A-Z0-9-]{1,10}$/, "Use up to 10 letters, numbers or dashes, like INV.")),
   nextNumber: z.number().int("Use a whole number.").min(1).max(999999),
   dueDays: z.number().int().min(0, "Use 0 to 365 days.").max(365, "Use 0 to 365 days."),

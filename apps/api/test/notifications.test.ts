@@ -131,7 +131,7 @@ describe("Reminders", () => {
     expect(mail.text).toContain("Passport.pdf expires in 7 days");
     expect(mail.text).not.toContain("Licence.pdf");
     expect(mail.text).toContain("INV-0001 for Kemi Bello is 1 day overdue");
-    expect(mail.text).toContain("https://velaq.example.com/app/invoicing-payment-links/0192f2b4-7a1e-7a3c-9c1a-3f2b7c9d7e5d");
+    expect(mail.text).toContain("https://velaq.example.com/app/invoicing/0192f2b4-7a1e-7a3c-9c1a-3f2b7c9d7e5d");
     expect(mail.text).not.toContain("Done already");
     expect(mail.html).not.toMatch(/<script/i);
     // Once a day: running again sends nothing.

@@ -159,7 +159,7 @@ function ShareDialog({ inv, settings, client, onClose }: { inv: Invoice; setting
           <button type="button" className="icon-btn cv-modal-close" aria-label="Close" onClick={onClose}>✕</button>
         </header>
         <div className="entry-body">
-          <p className="muted">Your client opens this link to see the invoice, download it, and pay{settings.payLink ? " online or" : ""} by transfer. No sign-in needed.</p>
+          <p className="muted">Your client opens this link to see the invoice, download it, and pay by transfer. No sign-in needed.</p>
           <div className="share-url">
             <label htmlFor={`${id}-url`} className="sr-only">Invoice link</label>
             <input id={`${id}-url`} readOnly value={url} onFocus={(e) => e.currentTarget.select()} />

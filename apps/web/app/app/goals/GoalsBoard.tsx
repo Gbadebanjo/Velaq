@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { type Goal, type GoalList, dayName, money, monthName, today } from "../../../lib/money";
-import { moneyCall } from "../income-expense-tracking/actions";
+import { moneyCall } from "../income-expense/actions";
 
 type Open = { kind: "goal"; goal: Goal | null } | { kind: "money"; goal: Goal; take: boolean } | null;
 

@@ -53,7 +53,7 @@ export const CV_TEMPLATES: { id: CvTemplate; name: string; about: string }[] = [
 ];
 
 /** Where the profile lives in the app. */
-export const PROFILE_PATH = "/app/professional-profile";
+export const PROFILE_PATH = "/app/profile";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

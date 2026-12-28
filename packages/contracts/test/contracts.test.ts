@@ -5,10 +5,10 @@ import {
 } from "../src/index.js";
 
 describe("feature registry", () => {
-  it("has 86 features: 67 business, 16 personal, 3 marketplace", () => {
-    expect(FEATURES).toHaveLength(86);
+  it("has 84 features: 67 business, 14 personal, 3 marketplace", () => {
+    expect(FEATURES).toHaveLength(84);
     expect(FEATURES.filter((f) => f.product === "business")).toHaveLength(67);
-    expect(FEATURES.filter((f) => f.product === "personal")).toHaveLength(16);
+    expect(FEATURES.filter((f) => f.product === "personal")).toHaveLength(14);
     expect(FEATURES.filter((f) => f.product === "marketplace")).toHaveLength(3);
   });
   it("has unique ids", () => {

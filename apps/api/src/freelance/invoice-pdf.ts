@@ -108,21 +108,18 @@ export function renderInvoice(inv: Invoice, b: Settings, ownerName: string): Pro
   // How to pay.
   y += 14;
   const bank = [b.bankName && `Bank: ${b.bankName}`, b.accountName && `Account name: ${b.accountName}`, b.accountNumber && `Account number: ${b.accountNumber}`].filter(Boolean) as string[];
-  if ((bank.length || b.payLink) && inv.status !== "paid" && inv.status !== "void") {
+  if (bank.length && inv.status !== "paid" && inv.status !== "void") {
     if (y > doc.page.height - 190) {
       doc.addPage();
       y = doc.page.margins.top;
     }
-    const boxH = 30 + bank.length * 15 + (b.payLink ? 18 : 0);
+    const boxH = 30 + bank.length * 15;
     doc.roundedRect(L, y, W, boxH, 8).fill(TINT);
     doc.font("sans-bold").fontSize(10.5).fillColor(NAVY).text("How to pay", L + 14, y + 12);
     let by = y + 30;
     for (const line of bank) {
       doc.font("sans").fontSize(10).fillColor(NAVY).text(line, L + 14, by);
       by += 15;
-    }
-    if (b.payLink) {
-      doc.font("sans-semibold").fontSize(10).fillColor(BLUE).text(`Pay online: ${b.payLink}`, L + 14, by, { link: b.payLink, underline: true, width: W - 28 });
     }
     y += boxH + 14;
   }

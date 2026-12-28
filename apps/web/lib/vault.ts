@@ -1,5 +1,5 @@
 /** Document Vault (PER-002): shared types and words for the Vault page. */
-export const VAULT_PATH = "/app/document-vault";
+export const VAULT_PATH = "/app/vault";
 
 export const VAULT_CATEGORIES = [
   { id: "id", name: "IDs", one: "ID" },

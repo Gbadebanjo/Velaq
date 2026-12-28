@@ -189,7 +189,7 @@ export default async function AppHome() {
       ) : null}
 
       {ready.has("PER-001") ? (
-        <Link className="p-card p-h2c p-h2-studio" href="/app/professional-profile">
+        <Link className="p-card p-h2c p-h2-studio" href="/app/profile">
           <div><b>Document Studio</b><div className="p-mut p-sm">Your CV in three templates. Download as PDF or share a private link.</div></div>
           <span className="p-btn p-sm">Open</span>
         </Link>

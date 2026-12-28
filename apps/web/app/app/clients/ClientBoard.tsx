@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { type Client, INVOICES_PATH } from "../../../lib/freelance";
 import { money } from "../../../lib/money";
 import { freelanceCall } from "../_freelance/actions";
-import { ClientDialog } from "../invoicing-payment-links/InvoiceEditor";
+import { ClientDialog } from "../invoicing/InvoiceEditor";
 
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 

@@ -20,8 +20,8 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Add a task", url: "/app/tasks", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Income & Expense", url: "/app/income-expense-tracking", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "New invoice", url: "/app/invoicing-payment-links/new", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Income & Expense", url: "/app/income-expense", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "New invoice", url: "/app/invoicing/new", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

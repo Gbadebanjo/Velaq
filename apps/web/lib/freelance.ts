@@ -1,7 +1,7 @@
 /** Freelance & Side Hustle: shared types and words for Invoices, Clients and Freelance Income Records. */
-export const INVOICES_PATH = "/app/invoicing-payment-links";
+export const INVOICES_PATH = "/app/invoicing";
 export const CLIENTS_PATH = "/app/clients";
-export const RECORDS_PATH = "/app/freelance-income-records";
+export const RECORDS_PATH = "/app/freelance-income";
 
 export interface Line {
   id: string;
@@ -57,7 +57,6 @@ export interface Settings {
   bankName: string;
   accountName: string;
   accountNumber: string;
-  payLink: string;
   invoicePrefix: string;
   nextNumber: number;
   dueDays: number;

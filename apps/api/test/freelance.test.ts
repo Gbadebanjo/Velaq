@@ -66,7 +66,7 @@ const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).for
 const year = Number(today.slice(0, 4));
 const inDays = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 type I = { id: string; number: string; status: string; shown: string; total: string; subtotal: string; tax: string; paid: string; balance: string; shareToken: string | null; payments: { id: string; transactionId: string | null }[]; clientId: string };
-const settings = { businessName: "Ada Designs", email: "hello@example.com", phone: "0803 000 0000", address: "12 Sample Street, Yaba, Lagos", bankName: "Sample Bank", accountName: "Ada Designs", accountNumber: "0123456789", payLink: "paystack.com/pay/ada-sample", invoicePrefix: "inv", nextNumber: 1, dueDays: 14, currency: "NGN", taxName: "VAT", taxRate: "7.5", terms: "Payment within 14 days." };
+const settings = { businessName: "Ada Designs", email: "hello@example.com", phone: "0803 000 0000", address: "12 Sample Street, Yaba, Lagos", bankName: "Sample Bank", accountName: "Ada Designs", accountNumber: "0123456789", invoicePrefix: "inv", nextNumber: 1, dueDays: 14, currency: "NGN", taxName: "VAT", taxRate: "7.5", terms: "Payment within 14 days." };
 let clientId = "";
 const draft = (over: Record<string, unknown> = {}) => ({ clientId, currency: "NGN", issueDate: today, dueDate: inDays(14), items: [{ id: "a", description: "Logo design", quantity: "1", unitPrice: "150,000" }, { id: "b", description: "Revisions (hours)", quantity: "1.5", unitPrice: "33333.33" }], taxRate: "7.5", ...over });
 const make = async (over: Record<string, unknown> = {}) => (await ada.post("/v1/invoices", draft(over)).expect(201)).body as I;
@@ -83,12 +83,11 @@ describe("Invoice arithmetic", () => {
 describe("Freelance & Side Hustle", () => {
   it("saves business details, sealing the account number", async () => {
     const s = (await ada.put("/v1/freelance/settings", settings).expect(200)).body;
-    expect(s).toMatchObject({ invoicePrefix: "INV", payLink: "https://paystack.com/pay/ada-sample", accountNumber: "0123456789", taxRate: "7.5", saved: true });
+    expect(s).toMatchObject({ invoicePrefix: "INV", accountNumber: "0123456789", taxRate: "7.5", saved: true });
     const raw = await withSpace(db.app, ADA, (tx) => tx.query<{ account_number_sealed: Buffer }>("SELECT account_number_sealed FROM freelance_settings"));
     expect(Buffer.from(raw.rows[0]!.account_number_sealed).includes(Buffer.from("0123456789"))).toBe(false);
     expect((await ada.put("/v1/freelance/settings", { ...settings, accountNumber: "" }).expect(200)).body.accountNumber).toBe("0123456789");
     expect((await ada.put("/v1/freelance/settings", { ...settings, accountNumber: "12ab" }).expect(400)).body.fields.accountNumber).toMatch(/digits/);
-    expect((await ada.put("/v1/freelance/settings", { ...settings, payLink: "http://pay.example.com" }).expect(400)).body.fields.payLink).toMatch(/https/);
   });
 
   it("adds clients and checks their details", async () => {
@@ -121,7 +120,7 @@ describe("Freelance & Side Hustle", () => {
     const pub = (await http().get(`/v1/shared-invoices/${sent.shareToken}`).expect(200)).body;
     expect(pub.invoice).toMatchObject({ number: "INV-0001", total: "215000.00", balance: "215000.00", clientName: "Kemi Bello" });
     expect(pub.invoice.id).toBeUndefined();
-    expect(pub.business).toMatchObject({ name: "Ada Designs", accountNumber: "0123456789", payLink: "https://paystack.com/pay/ada-sample" });
+    expect(pub.business).toMatchObject({ name: "Ada Designs", accountNumber: "0123456789" });
     expect((await ada.get(`/v1/invoices/${inv.id}`).expect(200)).body.shown).toBe("viewed");
     const pdf = await http().get(`/v1/shared-invoices/${sent.shareToken}/pdf`).buffer(true).parse((res, cb) => { const c: Buffer[] = []; res.on("data", (x: Buffer) => c.push(x)); res.on("end", () => cb(null, Buffer.concat(c))); }).expect(200);
     expect(pdf.headers["content-type"]).toBe("application/pdf");

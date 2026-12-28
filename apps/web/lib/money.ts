@@ -1,6 +1,6 @@
 /** Shapes and helpers for Income & Expense Tracking (PER-010), shared by pages and forms. */
 
-export const MONEY_PATH = "/app/income-expense-tracking";
+export const MONEY_PATH = "/app/income-expense";
 
 export const CURRENCIES = ["NGN", "USD", "GBP", "EUR", "CAD", "GHS", "KES", "ZAR", "XOF", "AED", "CNY"] as const;
 export const ACCOUNT_KINDS: { id: string; name: string }[] = [
@@ -130,7 +130,7 @@ export const alertText = (a: { name: string; state: string; percent: number; lef
 
 // ---- Savings Goals (PER-012) -----------------------------------------------------------------------
 
-export const GOALS_PATH = "/app/savings-goals";
+export const GOALS_PATH = "/app/goals";
 
 export interface Contribution {
   id: string;

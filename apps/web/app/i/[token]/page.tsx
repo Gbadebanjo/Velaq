@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
 
 interface Shared {
   invoice: PaperInvoice & { shown: string };
-  business: PaperBusiness & { bankName: string; accountName: string; accountNumber: string; payLink: string };
+  business: PaperBusiness & { bankName: string; accountName: string; accountNumber: string };
 }
 
 /** What a client sees when they open an invoice link: no sign-in, and nothing but this invoice. */
@@ -49,10 +49,9 @@ export default async function SharedInvoice({ params }: { params: Promise<{ toke
         <section className="pub-pay" aria-labelledby="pub-pay-h">
           <p className="pub-pay-label" id="pub-pay-h">Amount due</p>
           <p className="pub-pay-amount">{owed}</p>
-          {b.payLink ? <a className="btn primary pub-pay-btn" href={b.payLink} target="_blank" rel="noopener nofollow">Pay online</a> : null}
           {b.accountNumber ? (
             <div className="pub-bank">
-              <p className="pub-bank-h">{b.payLink ? "Or pay by bank transfer" : "Pay by bank transfer"}</p>
+              <p className="pub-bank-h">Pay by bank transfer</p>
               <dl>
                 {b.bankName ? <div><dt>Bank</dt><dd>{b.bankName}</dd></div> : null}
                 {b.accountName ? <div><dt>Account name</dt><dd>{b.accountName}</dd></div> : null}

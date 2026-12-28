@@ -142,7 +142,7 @@ export class NotificationService {
           const d = days(today, typeof f.expires_on === "string" ? f.expires_on.slice(0, 10) : f.expires_on.toISOString().slice(0, 10));
           // Only on the days that matter, so the same document doesn't nag every morning.
           if (![30, 7, 1, 0, -1].includes(d)) continue;
-          items.push({ kind: "document", text: d < 0 ? `${f.name} expired yesterday` : d === 0 ? `${f.name} expires today` : d === 1 ? `${f.name} expires tomorrow` : `${f.name} expires in ${d} days`, path: "/app/document-vault" });
+          items.push({ kind: "document", text: d < 0 ? `${f.name} expired yesterday` : d === 0 ? `${f.name} expires today` : d === 1 ? `${f.name} expires tomorrow` : `${f.name} expires in ${d} days`, path: "/app/vault" });
         }
       }
       if (invOn) {
@@ -155,7 +155,7 @@ export class NotificationService {
           const late = days(typeof i.due_date === "string" ? i.due_date.slice(0, 10) : i.due_date.toISOString().slice(0, 10), today);
           // Due today, the first day late, then once a week.
           if (late !== 0 && late !== 1 && late % 7 !== 0) continue;
-          items.push({ kind: "invoice", text: late === 0 ? `${i.number} for ${i.client} is due today` : `${i.number} for ${i.client} is ${plural(late, "day")} overdue`, path: `/app/invoicing-payment-links/${i.id}` });
+          items.push({ kind: "invoice", text: late === 0 ? `${i.number} for ${i.client} is due today` : `${i.number} for ${i.client} is ${plural(late, "day")} overdue`, path: `/app/invoicing/${i.id}` });
         }
       }
     });

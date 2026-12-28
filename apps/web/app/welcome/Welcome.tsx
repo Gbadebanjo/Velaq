@@ -6,7 +6,7 @@ import { AuthLayout, type Scene } from "../_auth/AuthLayout";
 import { Ic } from "../_proto/Ic";
 import { COUNTRIES, fmtUsd } from "../../lib/currency";
 import { CURRENCIES, type MoneySetup, money } from "../../lib/money";
-import { moneyCall } from "../app/income-expense-tracking/actions";
+import { moneyCall } from "../app/income-expense/actions";
 
 const GOALS = [
   ["money", "Track my spending", "Budgets and expenses", "money"],

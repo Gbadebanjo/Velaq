@@ -1,11 +1,11 @@
 /**
- * Freelance & Side Hustle: PER-021 Clients, PER-020 Invoicing & Payment Links, PER-022 Freelance Income Records.
+ * Freelance & Side Hustle: PER-021 Clients, PER-020 Invoicing & Receipts, PER-022 Freelance Income Records.
  *
  * Invoices are numbered from the person's own prefix (INV-0001). Totals are worked out here in whole
  * kobo, never trusted from the browser. A client opens an invoice through a private link; they pay by
- * bank transfer or through the person's own payment link, and the person records the payment. A payment
- * can also be recorded as income in Income & Expense, in the same database transaction, so freelance
- * income reaches the Money Journal exactly once.
+ * bank transfer, and the person records the payment. A payment can also be recorded as income in
+ * Income & Expense, in the same database transaction, so freelance income reaches the Money Journal
+ * exactly once.
  */
 import { randomBytes } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
@@ -50,7 +50,6 @@ export interface Settings {
   bankName: string;
   accountName: string;
   accountNumber: string;
-  payLink: string;
   invoicePrefix: string;
   nextNumber: number;
   dueDays: number;
@@ -207,13 +206,14 @@ export class FreelanceService {
     return withSpace(this.db, spaceId, async (tx) => {
       // Blank keeps the saved account number; "-" removes it.
       const sealed = s.accountNumber === "-" ? null : s.accountNumber ? seal(this.key, `freelance:${spaceId}`, Buffer.from(s.accountNumber)) : undefined;
+      // pay_link is a legacy column kept with its empty default; it is no longer part of the API.
       await tx.query(
-        `INSERT INTO freelance_settings (business_name, email, phone, address, bank_name, account_name, account_number_sealed, pay_link, invoice_prefix, next_number, due_days, currency, tax_name, tax_rate, terms)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+        `INSERT INTO freelance_settings (business_name, email, phone, address, bank_name, account_name, account_number_sealed, invoice_prefix, next_number, due_days, currency, tax_name, tax_rate, terms)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          ON CONFLICT (space_id) DO UPDATE SET business_name = $1, email = $2, phone = $3, address = $4, bank_name = $5, account_name = $6,
-           account_number_sealed = CASE WHEN $16 THEN freelance_settings.account_number_sealed ELSE $7 END,
-           pay_link = $8, invoice_prefix = $9, next_number = $10, due_days = $11, currency = $12, tax_name = $13, tax_rate = $14, terms = $15, updated_at = now()`,
-        [s.businessName, s.email, s.phone, s.address, s.bankName, s.accountName, sealed ?? null, s.payLink, s.invoicePrefix, s.nextNumber, s.dueDays, s.currency, s.taxName, s.taxRate, s.terms, sealed === undefined],
+           account_number_sealed = CASE WHEN $15 THEN freelance_settings.account_number_sealed ELSE $7 END,
+           invoice_prefix = $8, next_number = $9, due_days = $10, currency = $11, tax_name = $12, tax_rate = $13, terms = $14, updated_at = now()`,
+        [s.businessName, s.email, s.phone, s.address, s.bankName, s.accountName, sealed ?? null, s.invoicePrefix, s.nextNumber, s.dueDays, s.currency, s.taxName, s.taxRate, s.terms, sealed === undefined],
       );
       return this.readSettings(tx, spaceId);
     });
@@ -222,7 +222,7 @@ export class FreelanceService {
   private async readSettings(tx: Queryable, spaceId: string): Promise<Settings> {
     const r = (await tx.query<Record<string, unknown>>("SELECT * FROM freelance_settings")).rows[0];
     if (!r) {
-      return { businessName: "", email: "", phone: "", address: "", bankName: "", accountName: "", accountNumber: "", payLink: "", invoicePrefix: "INV", nextNumber: 1, dueDays: 14, currency: await this.homeCurrency(tx), taxName: "VAT", taxRate: null, terms: "", saved: false };
+      return { businessName: "", email: "", phone: "", address: "", bankName: "", accountName: "", accountNumber: "", invoicePrefix: "INV", nextNumber: 1, dueDays: 14, currency: await this.homeCurrency(tx), taxName: "VAT", taxRate: null, terms: "", saved: false };
     }
     const sealed = r.account_number_sealed as Buffer | Uint8Array | null;
     return {
@@ -233,7 +233,6 @@ export class FreelanceService {
       bankName: r.bank_name as string,
       accountName: r.account_name as string,
       accountNumber: sealed ? open(this.key, `freelance:${spaceId}`, Buffer.from(sealed)).toString() : "",
-      payLink: r.pay_link as string,
       invoicePrefix: r.invoice_prefix as string,
       nextNumber: r.next_number as number,
       dueDays: r.due_days as number,

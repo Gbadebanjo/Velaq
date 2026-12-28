@@ -177,7 +177,6 @@ function toPublic(inv: Awaited<ReturnType<FreelanceService["invoice"]>>, b: Awai
       bankName: b.bankName,
       accountName: b.accountName,
       accountNumber: b.accountNumber,
-      payLink: b.payLink,
       terms: b.terms,
     },
   };

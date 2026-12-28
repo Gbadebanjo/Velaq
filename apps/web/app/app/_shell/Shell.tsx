@@ -62,7 +62,7 @@ export function Shell({ email, name, initials, planName, call, groups, children 
             </div>
           ) : null}
         </nav>
-        {ready.has("PER-010") ? <Link className="p-fab" href="/app/income-expense-tracking?add=1" aria-label="Add expense">+</Link> : null}
+        {ready.has("PER-010") ? <Link className="p-fab" href="/app/income-expense?add=1" aria-label="Add expense">+</Link> : null}
       </div>
     </div>
   );

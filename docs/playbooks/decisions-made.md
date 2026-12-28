@@ -26,8 +26,16 @@ Agreed to short slugs for all six feature directories:
 - `document-vault` → `vault`
 - `freelance-income-records` → `freelance-income`
 
-`next.config.mjs` carries permanent redirects from the old slugs for one release. The sub-routes
+**Done.** `next.config.mjs` carries permanent redirects from the old slugs. The sub-routes
 (`/invoicing/[id]`, `/profile/tailor`, etc.) move with their parent.
+
+### Payment-link field (PER-020) — removed from the API; `pay_link` column kept
+
+With payment links out of scope, the `payLink` request/response field is dropped from
+`freelance.schemas.ts`, `freelance.service.ts`, `freelance.controller.ts`, the invoice PDF,
+`SettingsForm`, the public invoice page and the tests. The `pay_link` DB column stays in place
+with its empty-string default so Drizzle's migration history is not disturbed; a future migration
+may drop it. Approach mirrors the Calendar migration decision.
 
 ### Out-of-scope cleanup (confirmed removals from `hubs.ts`)
 
