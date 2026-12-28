@@ -6,8 +6,18 @@ import type { MoneySetup } from "../../../../lib/money";
 import { sessionToken } from "../../../../lib/session";
 import { InvoiceView } from "../InvoiceView";
 
-export const metadata: Metadata = { title: "Invoice · Velaq" };
 export const dynamic = "force-dynamic";
+
+/** The invoice number appears in the tab, so flipping between several open invoices is obvious. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { title: "Invoice · Velaq" };
+  const token = await sessionToken();
+  if (!token) return { title: "Invoice · Velaq" };
+  const r = await api<Invoice>("GET", `/v1/invoices/${id}`, { token }).catch(() => null);
+  const n = r?.status === 200 ? r.body.number : null;
+  return { title: n ? `Invoice ${n} · Velaq` : "Invoice · Velaq" };
+}
 
 const lagosToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
 

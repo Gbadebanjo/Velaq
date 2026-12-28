@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import { currentUser } from "../../../lib/session";
 import { PLAN_NAME, getSpace } from "../../../lib/space";
 import { signOut } from "../../_auth/actions";
-import { notifyCall } from "../_pwa/actions";
-import { RemindersPanel } from "../_pwa/RemindersPanel";
 import { NameForm } from "./NameForm";
 import { signOutEverywhere } from "./actions";
 
 export const metadata: Metadata = { title: "Account · Velaq" };
 
 export default async function AccountPage() {
-  const [user, data, reminders] = await Promise.all([currentUser(), getSpace(), notifyCall("GET", "/v1/notifications").catch(() => ({ ok: undefined }))]);
+  const [user, data] = await Promise.all([currentUser(), getSpace()]);
   const since = data ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(data.space.createdAt)) : "—";
 
   return (
@@ -29,7 +27,6 @@ export default async function AccountPage() {
           <div><dt>Member since</dt><dd>{since}</dd></div>
         </dl>
       </section>
-      <RemindersPanel initial={reminders.ok ?? null} />
       <section className="panel">
         <h2>Sessions</h2>
         <p className="muted">If you signed in on a device you no longer use, or think someone else has your password, sign out everywhere. You'll need to sign in again here too.</p>

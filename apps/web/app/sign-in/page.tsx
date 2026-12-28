@@ -10,7 +10,10 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <AuthLayout
       title="Sign in to Velaq"
-      footer={<p>New to Velaq? <Link href="/sign-up">Create an account</Link></p>}
+      scene="signin"
+      sso
+      intro="One login for Business, Personal and the Marketplace."
+      footer={<>New to Velaq? <Link href="/sign-up" className="p-lnk">Create an account</Link></>}
     >
       <SignInForm next={next ?? "/app"} notice={signed_out ? "You've signed out." : undefined} />
     </AuthLayout>

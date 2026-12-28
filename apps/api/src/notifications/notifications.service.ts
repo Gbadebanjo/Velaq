@@ -8,7 +8,6 @@
  */
 import { Inject, Injectable } from "@nestjs/common";
 import { type Queryable, type TxRunner, withSpace } from "@velaq/db";
-import { CalendarService } from "../calendar/calendar.service.js";
 import { CapabilityService } from "../capability.service.js";
 import { IdentityService } from "../identity/identity.service.js";
 import { MAILER, type Mailer } from "../identity/mailer.js";
@@ -26,7 +25,7 @@ export interface ReminderSettings {
   vapidPublicKey: string;
 }
 export interface DigestItem {
-  kind: "task" | "event" | "document" | "invoice";
+  kind: "task" | "document" | "invoice";
   text: string;
   path: string;
 }
@@ -44,10 +43,6 @@ export class NotificationError extends Error {
   }
 }
 
-const clock = (t: string) => {
-  const [h, m] = t.split(":").map(Number) as [number, number];
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
-};
 const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -60,7 +55,6 @@ export class NotificationService {
   constructor(
     @Inject(PERSONAL_DB) private readonly db: TxRunner,
     @Inject(CapabilityService) private readonly caps: CapabilityService,
-    @Inject(CalendarService) private readonly calendar: CalendarService,
     @Inject(IdentityService) private readonly identity: IdentityService,
     @Inject(MAILER) private readonly mailer: Mailer,
   ) {}
@@ -124,7 +118,7 @@ export class NotificationService {
   /** What needs attention today, from the features this person uses. Null on a quiet day. */
   async digest(spaceId: string, firstName: string | null, today = lagosToday()): Promise<Digest | null> {
     const on = async (f: string) => (await this.caps.check(spaceId, f, true)).usable;
-    const [tasksOn, calOn, vaultOn, invOn] = await Promise.all([on("PER-030"), on("PER-032"), on("PER-002"), on("PER-020")]);
+    const [tasksOn, vaultOn, invOn] = await Promise.all([on("PER-030"), on("PER-002"), on("PER-020")]);
     const items: DigestItem[] = [];
 
     await withSpace(this.db, spaceId, async (tx) => {
@@ -165,21 +159,6 @@ export class NotificationService {
         }
       }
     });
-
-    if (calOn) {
-      const r = await this.calendar.range(spaceId, today, today);
-      const events = r.events.filter((e) => e.date <= today && e.endDate >= today);
-      const timed = events.filter((e) => e.startTime && e.date === today);
-      const first = timed[0] ?? events[0];
-      if (first) {
-        const more = events.length - 1;
-        items.splice(items.findIndex((i) => i.kind !== "task") === -1 ? items.length : items.findIndex((i) => i.kind !== "task"), 0, {
-          kind: "event",
-          text: `${first.startTime && first.date === today ? `${clock(first.startTime)}: ` : "Today: "}${first.title}${more ? ` and ${plural(more, "other event")}` : ""}`,
-          path: `/app/calendar?day=${today}`,
-        });
-      }
-    }
 
     if (!items.length) return null;
     return { title: firstName ? `Good morning, ${firstName}` : "Good morning", items };

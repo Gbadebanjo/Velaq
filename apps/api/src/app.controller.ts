@@ -13,10 +13,30 @@ export class AppController {
     @Optional() @Inject(SpaceService) private readonly spaces?: SpaceService,
   ) {}
 
+  /** Liveness: cheap, process-only. Render pings this to know the process is alive. */
   @Public()
   @Get("health")
   health() {
     return { status: "ok", service: "velaq-api" };
+  }
+
+  /** Liveness alias; same as /health but matches common conventions. */
+  @Public()
+  @Get("health/live")
+  live() {
+    return { status: "ok", service: "velaq-api" };
+  }
+
+  /** Readiness: the process is up AND its dependencies answer. Checks identity DB with a 1s budget. */
+  @Public()
+  @Get("health/ready")
+  async ready() {
+    try {
+      const ok = await Promise.race([this.caps.ping(), new Promise<boolean>((_, rej) => setTimeout(() => rej(new Error("timeout")), 1000))]);
+      return { status: ok ? "ok" : "degraded", service: "velaq-api" };
+    } catch {
+      return { status: "degraded", service: "velaq-api" };
+    }
   }
 
   /** The signed-in caller, including their Personal space. */

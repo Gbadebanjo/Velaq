@@ -5,6 +5,7 @@ dist
 .env
 .env.local
 *.log
+*.tsbuildinfo
 coverage
 # Local embedded database for development
 .data

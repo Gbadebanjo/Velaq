@@ -9,7 +9,7 @@ import { MoneyBoard } from "./MoneyBoard";
 export const metadata: Metadata = { title: "Income & Expense · Velaq" };
 export const dynamic = "force-dynamic";
 
-export default async function MoneyPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+export default async function MoneyPage({ searchParams }: { searchParams: Promise<{ month?: string; add?: string }> }) {
   const q = await searchParams;
   const month = q.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.month) ? q.month : thisMonth();
   const token = await sessionToken();
@@ -63,7 +63,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      <MoneyBoard setup={setup} summary={summary} transactions={list.body} month={month} budgets={bud?.status === 200 ? bud.body : null} goals={gl?.status === 200 ? gl.body.goals : null} />
+      <MoneyBoard setup={setup} summary={summary} transactions={list.body} month={month} budgets={bud?.status === 200 ? bud.body : null} goals={gl?.status === 200 ? gl.body.goals : null} startNew={q.add === "1"} />
     </div>
   );
 }

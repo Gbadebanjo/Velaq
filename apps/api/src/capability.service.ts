@@ -11,6 +11,11 @@ export class CapabilityService {
     private readonly released: ReadonlySet<string> = RELEASED_FEATURE_IDS,
   ) {}
 
+  /** Readiness probe forwarded to the entitlement store (identity DB in Personal). */
+  ping(): Promise<boolean> {
+    return this.store.ping();
+  }
+
   /** Allowed is supplied by the authorisation layer; until that exists, callers pass it explicitly. */
   async check(tenantId: string, featureId: string, allowed: boolean): Promise<CapabilityResult & { featureId: string }> {
     if (!featureById(featureId)) return { featureId, usable: false, denial: "not_released", enhancements: [] };

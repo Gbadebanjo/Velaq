@@ -21,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       email={user.email}
       name={fullName(user)}
       initials={initialsOf(user.firstName, user.lastName, callName(user))}
+      call={callName(user)}
       planName={PLAN_NAME[data?.space.plan ?? "free"]} groups={personalFeatures(data)}>
       <PwaSetup />
       {children}

@@ -12,7 +12,6 @@ import type { Principal } from "../src/auth/principal.js";
 import { CapabilityService, ENTITLEMENT_STORE } from "../src/capability.service.js";
 import { PgEntitlementStore } from "../src/entitlements.js";
 import { IdentityService } from "../src/identity/identity.service.js";
-import { CalendarService } from "../src/calendar/calendar.service.js";
 import { MAILER, type Email } from "../src/identity/mailer.js";
 import { NotificationsController } from "../src/notifications/notifications.controller.js";
 import { NotificationService } from "../src/notifications/notifications.service.js";
@@ -46,13 +45,12 @@ beforeAll(async () => {
     controllers: [NotificationsController],
     providers: [
       NotificationService,
-      CalendarService,
       { provide: MAILER, useValue: { send: async (e: Email) => void inbox.push(e) } },
       { provide: PERSONAL_DB, useValue: db.app },
       { provide: SpaceService, useValue: new SpaceService(db.app) },
       { provide: IdentityService, useValue: fakeIdentity },
       { provide: ENTITLEMENT_STORE, useValue: new PgEntitlementStore(db.app) },
-      { provide: CapabilityService, useFactory: (s: PgEntitlementStore) => new CapabilityService(s, new Set(["PER-030", "PER-032", "PER-002", "PER-020"])), inject: [ENTITLEMENT_STORE] },
+      { provide: CapabilityService, useFactory: (s: PgEntitlementStore) => new CapabilityService(s, new Set(["PER-030", "PER-002", "PER-020"])), inject: [ENTITLEMENT_STORE] },
       { provide: APP_GUARD, useClass: AuthGuard },
     ],
   }).compile();
@@ -110,7 +108,6 @@ describe("Reminders", () => {
     await withSpace(db.app, ADA, async (tx) => {
       await tx.query("INSERT INTO tasks (id, title, due_date) VALUES (gen_random_uuid(), 'Pay rent', $1), (gen_random_uuid(), 'Call the plumber', $1), (gen_random_uuid(), 'Renew licence', $2)", [today, inDays(-3)]);
       await tx.query("INSERT INTO tasks (id, title, due_date, completed_at) VALUES (gen_random_uuid(), 'Done already', $1, now())", [today]);
-      await tx.query("INSERT INTO calendar_events (id, title, starts_on, ends_on, start_time, end_time) VALUES (gen_random_uuid(), 'Dentist', $1, $1, '09:30', '10:15')", [today]);
       await tx.query("INSERT INTO vault_files (id, name, content_type, size_bytes, sha256, expires_on) VALUES (gen_random_uuid(), 'Passport.pdf', 'application/pdf', 10, repeat('a', 64), $1), (gen_random_uuid(), 'Licence.pdf', 'application/pdf', 10, repeat('b', 64), $2)", [inDays(7), inDays(12)]);
       await tx.query("INSERT INTO clients (id, name) VALUES ('0192f2b4-7a1e-7a3c-9c1a-3f2b7c9d7e5c', 'Kemi Bello')");
       await tx.query("INSERT INTO invoices (id, client_id, number, status, currency, issue_date, due_date, items, subtotal, tax, total) VALUES ('0192f2b4-7a1e-7a3c-9c1a-3f2b7c9d7e5d', '0192f2b4-7a1e-7a3c-9c1a-3f2b7c9d7e5c', 'INV-0001', 'sent', 'NGN', $1, $2, '[{\"id\":\"a\",\"description\":\"x\",\"quantity\":\"1\",\"unitPrice\":\"10\"}]', 10, 0, 10)", [inDays(-10), inDays(-1)]);
@@ -127,11 +124,10 @@ describe("Reminders", () => {
     expect(inbox).toHaveLength(1);
     const mail = inbox[0]!;
     expect(mail.to).toBe("ada@example.com");
-    expect(mail.subject).toMatch(/^Your \w+day: 2 tasks due today, starting with Pay rent \(\+4 more\)$/);
+    expect(mail.subject).toMatch(/^Your \w+day: 2 tasks due today, starting with Pay rent \(\+3 more\)$/);
     expect(mail.text).toContain("Good morning, Ada");
     expect(mail.text).toContain("2 tasks due today, starting with Pay rent");
     expect(mail.text).toContain("1 task running late");
-    expect(mail.text).toContain("9:30am: Dentist");
     expect(mail.text).toContain("Passport.pdf expires in 7 days");
     expect(mail.text).not.toContain("Licence.pdf");
     expect(mail.text).toContain("INV-0001 for Kemi Bello is 1 day overdue");

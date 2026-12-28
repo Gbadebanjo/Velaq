@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CV_TEMPLATES, type CvTemplate, PROFILE_PATH, type Profile } from "../../../lib/profile";
 import { createShareLink, removeShareLink, setCvTemplate } from "./actions";
@@ -104,7 +105,7 @@ export function TemplatePicker({ value }: { value: CvTemplate }) {
           return (
             <div key={t.id} className={`template ${on ? "on" : ""}`}>
               <button type="button" role="radio" aria-checked={on} className="template-pick" onClick={() => choose(t.id)}>
-                <span className="template-thumb"><img src={`/cv-templates/${t.id}.png`} alt="" width={210} height={297} loading="lazy" /></span>
+                <span className="template-thumb"><Image src={`/cv-templates/${t.id}.png`} alt="" width={210} height={297} loading="lazy" /></span>
                 <span className="template-name">{t.name}{on ? <span className="pill on">In use</span> : null}</span>
                 <span className="template-about">{t.about}</span>
               </button>

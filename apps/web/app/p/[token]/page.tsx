@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Logo } from "../../_components/SiteHeader";
+import { Logo } from "../../_proto/Logo";
 import { ApiUnreachable, api } from "../../../lib/api";
 import { type Entry, type SharedProfile, dateRange, displayUrl, fullName, monthLabel, str } from "../../../lib/profile";
 
-export const dynamic = "force-dynamic";
+// Public share: one-minute cache so a profile update still propagates quickly without hitting the API per view.
+export const revalidate = 60;
 
 const load = cache(async (token: string): Promise<SharedProfile | "down" | null> => {
   try {

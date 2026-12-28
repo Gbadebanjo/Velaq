@@ -1,3 +1,5 @@
+-- PARKED 2026-12-28: PER-032 Calendar removed from scope. Tables retained so Drizzle's migration
+-- history stays consistent; no code reads or writes them. A future migration may drop them.
 CREATE TABLE "calendar_events" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"space_id" uuid DEFAULT app_scope_id() NOT NULL,

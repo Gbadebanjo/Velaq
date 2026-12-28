@@ -50,7 +50,8 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   } catch (e) {
     return unreachable(e);
   }
-  redirect(verifyUrl(email.trim()));
+  // New accounts go through the short welcome set-up once their email is confirmed.
+  redirect(verifyUrl(email.trim(), "/welcome"));
 }
 
 export async function verifyEmail(_: FormState, form: FormData): Promise<FormState> {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "../../_components/SiteHeader";
+import { Logo } from "../../_proto/Logo";
 
 export default function SharedProfileNotFound() {
   return (

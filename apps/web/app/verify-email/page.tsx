@@ -11,10 +11,11 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   if (!email) redirect("/sign-up");
   return (
     <AuthLayout
-      icon="mail"
+      scene="signup1"
+      steps={[3, 3]}
       title="Check your email"
-      intro={<p>We sent a code to <strong>{email}</strong>. It expires in 10 minutes.</p>}
-      footer={<p>Wrong email address? <Link href="/sign-up">Start again</Link></p>}
+      intro={<>We sent a 6-digit code to <strong>{email}</strong>. It expires in 10 minutes.</>}
+      footer={<>Wrong email address? <Link href="/sign-up" className="p-lnk">Start again</Link></>}
     >
       <VerifyEmailForm email={email} next={next ?? "/app"} />
     </AuthLayout>

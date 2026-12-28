@@ -1,56 +1,51 @@
-import Link from "next/link";
-import { Logo } from "../_components/SiteHeader";
+import { scene_forgot, scene_pob0, scene_pob1, scene_pob2, scene_pob3, scene_pob4, scene_signin, scene_signup0, scene_signup1 } from "../_proto/snippets";
+import { AuthHeader } from "./AuthHeader";
+import { SsoButtons } from "./SsoButtons";
 
-/** Split screen for every sign-in step: brand panel on wide screens, the form alone on phones. */
-export function AuthLayout({ title, intro, children, footer, icon }: {
+const SCENES = { signin: scene_signin, signup0: scene_signup0, signup1: scene_signup1, forgot: scene_forgot, pob0: scene_pob0, pob1: scene_pob1, pob2: scene_pob2, pob3: scene_pob3, pob4: scene_pob4 };
+export type Scene = keyof typeof SCENES;
+
+/**
+ * Every sign-in step, exactly as designed: the website header, the explainer visual on the left
+ * (a person with a phone that animates what the step does) and the form card on the right.
+ */
+export function AuthLayout({ title, intro, children, footer, icon, scene, steps, sso = false, top }: {
   title: string;
-  /** A small picture above the title, for the steps that wait on an email. */
+  /** Kept for the pages that wait on an email: picks the matching visual. */
   icon?: "mail" | "key";
   intro?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  scene?: Scene;
+  /** [current, total] for the step dots above the title. */
+  steps?: [number, number];
+  /** Show the Google and Apple buttons. */
+  sso?: boolean;
+  /** Shown above the title (the onboarding step bar). */
+  top?: React.ReactNode;
 }) {
+  const which: Scene = scene ?? (icon === "mail" ? "signup1" : icon === "key" ? "forgot" : "signin");
   return (
-    <div className="auth">
-      <aside className="auth-brand" aria-hidden="true">
-        <Link href="/" tabIndex={-1}><Logo onDark height={36} /></Link>
-        <span className="auth-brand-ring" />
-        <div className="auth-brand-copy">
-          <p className="auth-brand-line">Your work, money and documents in one place.</p>
-          <p className="auth-brand-sub">Velaq Personal keeps what's yours separate from any employer, and ready when you need it.</p>
+    <div className="p-root p-auth">
+      <AuthHeader showSignIn={which !== "signin"} showSignUp={which !== "signup0" && which !== "signup1"} />
+      <div className="p-ob">
+        <div className="p-ob-in">
+          <div className="p-ob-scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SCENES[which] }} />
+          <main className="p-ob-form p-pageIn">
+            {steps ? (
+              <div className="p-wsteps" aria-label={`Step ${steps[0]} of ${steps[1]}`}>
+                {Array.from({ length: steps[1] }, (_, i) => <i key={i} className={i < steps[0] ? "p-on" : ""} />)}
+              </div>
+            ) : null}
+            {top}
+            <h2>{title}</h2>
+            {intro ? <div className="p-w-mut auth-intro" style={{ margin: "0 0 20px" }}>{intro}</div> : null}
+            {sso ? <SsoButtons /> : null}
+            {children}
+            {footer ? <div className="p-w-mut auth-foot">{footer}</div> : null}
+          </main>
         </div>
-        <p className="auth-brand-foot">One Platform. Every Business Function.</p>
-      </aside>
-      <main className="auth-main">
-        <Link href="/" aria-label="Velaq home" className="auth-mobile-logo"><Logo height={32} /></Link>
-        <div className="auth-panel">
-          {icon ? <AuthIcon kind={icon} /> : null}
-          <h1 className="auth-title">{title}</h1>
-          {intro ? <div className="auth-intro">{intro}</div> : null}
-          {children}
-        </div>
-        {footer ? <div className="auth-footer">{footer}</div> : null}
-      </main>
+      </div>
     </div>
-  );
-}
-
-function AuthIcon({ kind }: { kind: "mail" | "key" }) {
-  return (
-    <span className="auth-icon" aria-hidden="true">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        {kind === "mail" ? (
-          <>
-            <rect x="3" y="5" width="18" height="14" rx="2.5" />
-            <path d="m4 7 8 6 8-6" />
-          </>
-        ) : (
-          <>
-            <circle cx="8" cy="15" r="4" />
-            <path d="m10.8 12.2 8.7-8.7M16 7l2.5 2.5M14 9l2 2" />
-          </>
-        )}
-      </svg>
-    </span>
   );
 }

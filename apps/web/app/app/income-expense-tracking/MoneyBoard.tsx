@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { createPortal } from "react-dom";
 import { BUDGETS_PATH, type BudgetAlert, type BudgetMonth, GOALS_PATH, type Goal, MONEY_PATH, type MoneySetup, type Summary, type Transaction, alertText, dayName, money, monthName, today } from "../../../lib/money";
 import { moneyCall } from "./actions";
 
 type Kind = Transaction["kind"];
 
-export function MoneyBoard({ setup, summary, transactions, month, budgets, goals }: { setup: MoneySetup; summary: Summary; transactions: Transaction[]; month: string; budgets: BudgetMonth | null; goals: Goal[] | null }) {
-  const [editing, setEditing] = useState<Transaction | "new" | null>(null);
+export function MoneyBoard({ setup, summary, transactions, month, budgets, goals, startNew = false }: { setup: MoneySetup; summary: Summary; transactions: Transaction[]; month: string; budgets: BudgetMonth | null; goals: Goal[] | null; startNew?: boolean }) {
+  // Opened with ?add=1 (the home screen's "Add entry"): start with the new-entry form open.
+  const [editing, setEditing] = useState<Transaction | "new" | null>(startNew ? "new" : null);
   const [alert, setAlert] = useState<BudgetAlert | null>(null);
-  // The floating add button is placed on <body>: inside the animated page it would scroll away with it.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
   const watch = budgets?.items.filter((b) => b.state !== "ok") ?? [];
   const opener = useRef<HTMLElement | null>(null);
   const home = setup.homeCurrency;
@@ -113,16 +110,6 @@ export function MoneyBoard({ setup, summary, transactions, month, budgets, goals
         </section>
       </div>
 
-      {/* Phones: a floating add button, so adding an entry never means scrolling past the charts. */}
-      {mounted
-        ? createPortal(
-            <button type="button" className="fab" onClick={(e) => open("new", e.currentTarget)}>
-              <span aria-hidden="true">+</span> Add entry
-            </button>,
-            document.body,
-          )
-        : null}
-      <span className="fab-room" aria-hidden="true" />
       <section className="panel" aria-labelledby="entries">
         <div className="panel-head">
           <h2 id="entries">Entries</h2>
@@ -173,6 +160,12 @@ export function MoneyBoard({ setup, summary, transactions, month, budgets, goals
           goals={goals}
           onClose={() => {
             setEditing(null);
+            // Drop ?add=1 so a refresh doesn't open the form again.
+            const u = new URL(window.location.href);
+            if (u.searchParams.has("add")) {
+              u.searchParams.delete("add");
+              window.history.replaceState(null, "", u.pathname + u.search);
+            }
             const back = opener.current;
             requestAnimationFrame(() => back?.focus());
           }}
@@ -198,10 +191,8 @@ function EntryDialog({ setup, entry, onClose, onSaved, goals }: { setup: MoneySe
     categoryId: entry?.categoryId ?? "",
     fxRate: entry && entry.fxRate !== "1" && Number(entry.fxRate) !== 1 ? String(Number(entry.fxRate)) : "",
     note: entry?.note ?? "",
-    // "business" is shown as the Business cost tick below, not as a typed tag.
-    tags: entry?.tags.filter((t) => t !== "business").join(", ") ?? "",
+    tags: entry?.tags.join(", ") ?? "",
   });
-  const [business, setBusiness] = useState(entry?.tags.includes("business") ?? false);
   const [saGoal, setSaGoal] = useState(entry?.setAside?.goalId ?? "");
   const [saAmount, setSaAmount] = useState(entry?.setAside ? String(Number(entry.setAside.amount)) : "");
   const goalChoices = goals?.filter((g) => !g.archived || g.id === entry?.setAside?.goalId) ?? [];
@@ -236,7 +227,7 @@ function EntryDialog({ setup, entry, onClose, onSaved, goals }: { setup: MoneySe
         toAmount: needsToAmount ? f.toAmount : null,
         fxRate: needsRate ? f.fxRate : null,
         note: f.note,
-        tags: [...new Set([...f.tags.split(",").map((t) => t.trim()).filter(Boolean), ...(business && kind !== "transfer" ? ["business"] : [])])],
+        tags: f.tags.split(",").map((t) => t.trim()).filter(Boolean),
         // Only sent when Savings Goals is on; otherwise whatever was set aside is left alone.
         ...(goals && kind === "income" ? { setAside: saGoal ? { goalId: saGoal, amount: saAmount } : null } : {}),
       };
@@ -345,12 +336,6 @@ function EntryDialog({ setup, entry, onClose, onSaved, goals }: { setup: MoneySe
           ) : null}
 
           {field("note", "Note (optional)", <input id={`${id}-note`} value={f.note} maxLength={200} onChange={(e) => set("note", e.target.value)} placeholder={kind === "expense" ? "e.g. Lunch with team" : ""} />)}
-          {kind !== "transfer" ? (
-            <label className="check">
-              <input type="checkbox" checked={business} onChange={(e) => setBusiness(e.target.checked)} />
-              <span>{kind === "expense" ? "Business cost" : "Business income"} <span className="muted small">(counts in Freelance Income)</span></span>
-            </label>
-          ) : null}
           {field("tags", "Tags (optional)", <input id={`${id}-tags`} value={f.tags} onChange={(e) => set("tags", e.target.value)} placeholder="e.g. work, wedding" />, "Separate tags with commas.")}
 
           {message ? <p className="form-error" role="alert">{message}</p> : null}

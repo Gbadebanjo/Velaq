@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isIos, isStandalone } from "./PwaSetup";
@@ -48,7 +49,7 @@ export function InstallCard() {
   if (mode === "hidden") return null;
   return (
     <section className="install-card" aria-labelledby="install-h">
-      <img src="/icons/icon-192.png" alt="" className="install-icon" width={52} height={52} />
+      <Image src="/icons/icon-192.png" alt="" className="install-icon" width={52} height={52} unoptimized />
       <div className="install-main">
         <h2 id="install-h">Get the Velaq app</h2>
         <p>Open Velaq from your home screen, full screen, with morning reminders. Free, and no app store needed.</p>

@@ -61,17 +61,20 @@ export const FEATURES: FeatureDef[] = [
     ["INT-005", "WhatsApp Business"], ["INT-006", "Payment Gateways"],
     ["INT-007", "Accounting System Connectors"], ["INT-008", "Public API & Webhooks"],
   ]),
-  ...per("Profile & Documents", [["PER-001", "Professional Profile"], ["PER-002", "Document Vault"]]),
+  ...per("Profile & Documents", [
+    ["PER-001", "Professional Profile"],
+    ["PER-002", "Document Vault"],
+    ["PER-003", "AI CV Refactoring", "premium"],
+  ]),
   ...per("Money", [
     ["PER-010", "Income & Expense Tracking"], ["PER-011", "Budgets"], ["PER-012", "Savings Goals"],
-    ["PER-013", "Advanced Budgeting & Insights", "premium"],
+    ["PER-013", "Charts & Reports"],
   ]),
   ...per("Business of One", [
-    ["PER-020", "Invoicing & Payment Links", "hustle"], ["PER-021", "Clients", "hustle"],
+    ["PER-020", "Invoicing & Receipts", "hustle"], ["PER-021", "Clients", "hustle"],
     ["PER-022", "Freelance Income Records", "hustle"],
   ]),
-  ...per("Productivity", [["PER-030", "Tasks"], ["PER-031", "Notes"], ["PER-032", "Calendar"]]),
-  ...per("Opportunities", [["PER-040", "Opportunity Discovery"], ["PER-041", "Applications Tracker"]]),
+  ...per("Productivity", [["PER-030", "Tasks"], ["PER-031", "Notes"]]),
   ...per("AI", [["PER-050", "Personal AI Assistant", "premium"]]),
   ...per("Growth", [["PER-060", "Upgrade to Business"]]),
   { id: "MKP-001", name: "Post Opportunities", product: "marketplace", group: "Marketplace", plan: "paid" },
@@ -81,10 +84,15 @@ export const FEATURES: FeatureDef[] = [
 
 /** First Personal wave, built after the two foundation slices. */
 export const PERSONAL_FIRST_WAVE = [
-  "PER-001", "PER-002", "PER-010", "PER-011", "PER-012", "PER-030", "PER-031", "PER-032",
+  "PER-001", "PER-002", "PER-010", "PER-011", "PER-012", "PER-030", "PER-031",
 ] as const;
 
 /** Features released and switchable today. Everything else is registered but not yet released. */
-export const RELEASED_FEATURE_IDS: ReadonlySet<string> = new Set<string>(["PER-001", "PER-010", "PER-011", "PER-012", "PER-030", "PER-031", "PER-032", "PER-002", "PER-020", "PER-021", "PER-022"]);
+export const RELEASED_FEATURE_IDS: ReadonlySet<string> = new Set<string>([
+  "PER-001", "PER-002", "PER-003",
+  "PER-010", "PER-011", "PER-012",
+  "PER-020", "PER-021", "PER-022",
+  "PER-030", "PER-031",
+]);
 
 export const featureById = (id: string): FeatureDef | undefined => FEATURES.find((f) => f.id === id);

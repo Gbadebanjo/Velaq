@@ -1,12 +1,52 @@
 /** @type {import('next').NextConfig} */
+
+// Security headers for every HTML response. Images, scripts and styles are kept to self plus the
+// Google Fonts hosts that next/font falls back to. The marketing site at / is static markup.
+const SECURITY_HEADERS = [
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      // Inline scripts are needed for the boot script that sets the theme before paint; 'unsafe-inline' here
+      // is restricted to script-src and could be tightened to a nonce once the rest of the app ships without
+      // relying on third-party inline scripts.
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob:",
+      "connect-src 'self'",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+    ].join("; "),
+  },
+];
+
 const nextConfig = {
   transpilePackages: ["@velaq/contracts"],
   poweredByHeader: false,
+  reactStrictMode: true,
   // Next.js's development button sits bottom-left by default, on top of the menu's account card.
   devIndicators: { position: "bottom-right" },
-  // The service worker is always fetched fresh, so an update reaches phones on their next visit.
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   async headers() {
-    return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // The service worker is always fetched fresh, so an update reaches phones on their next visit.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
+    ];
+  },
+  // The public website is the approved Velaq design, served as one page.
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/site.html" }] };
   },
 };
 export default nextConfig;

@@ -13,8 +13,8 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     <AuthLayout
       icon="key"
       title="Choose a new password"
-      intro={<p>If <strong>{email}</strong> has an account, we've sent it a code. Setting a new password signs you out on your other devices.</p>}
-      footer={<p><Link href="/sign-in">Back to sign in</Link></p>}
+      intro={<>If <strong>{email}</strong> has an account, we've sent it a code. Setting a new password signs you out on your other devices.</>}
+      footer={<Link href="/sign-in" className="p-lnk">‹ Back to sign in</Link>}
     >
       <ResetPasswordForm email={email} />
     </AuthLayout>

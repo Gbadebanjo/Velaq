@@ -8,9 +8,10 @@ export const metadata: Metadata = { title: "Reset your password · Velaq" };
 export default function ForgotPasswordPage() {
   return (
     <AuthLayout
+      scene="forgot"
       title="Reset your password"
-      intro={<p>Enter the email you signed up with. If there's an account, we'll send a code to reset the password.</p>}
-      footer={<p>Remembered it? <Link href="/sign-in">Sign in</Link></p>}
+      intro={<>We'll send a code to the email you signed up with.</>}
+      footer={<Link href="/sign-in" className="p-lnk">‹ Back to sign in</Link>}
     >
       <ForgotPasswordForm />
     </AuthLayout>

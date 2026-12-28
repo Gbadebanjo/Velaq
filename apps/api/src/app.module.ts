@@ -1,4 +1,6 @@
 import { type ModuleMetadata, Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { type TxRunner, appDatabaseUrl, isPlane, pgRunner } from "@velaq/db";
 import { AI_CLIENT, aiFromEnv } from "./ai/ai.js";
 import { AppController } from "./app.controller.js";
@@ -13,8 +15,6 @@ import { TasksController } from "./tasks/tasks.controller.js";
 import { TaskService } from "./tasks/tasks.service.js";
 import { NotesController } from "./notes/notes.controller.js";
 import { NoteService } from "./notes/notes.service.js";
-import { CalendarController } from "./calendar/calendar.controller.js";
-import { CalendarService } from "./calendar/calendar.service.js";
 import { VaultController } from "./vault/vault.controller.js";
 import { VaultService } from "./vault/vault.service.js";
 import { FreelanceController } from "./freelance/freelance.controller.js";
@@ -46,15 +46,26 @@ const entitlementStore: NonNullable<ModuleMetadata["providers"]>[number] =
       };
 
 @Module({
-  imports: [IdentityModule.forPlane(plane), ...(plane === "personal" ? [SpaceModule] : [])],
+  imports: [
+    // Per-IP throttle across the whole API. Identity endpoints add their own tighter per-email limits.
+    ThrottlerModule.forRoot([
+      { name: "short", ttl: 1_000, limit: 20 },
+      { name: "medium", ttl: 60_000, limit: 300 },
+      { name: "long", ttl: 3_600_000, limit: 3_000 },
+    ]),
+    IdentityModule.forPlane(plane),
+    ...(plane === "personal" ? [SpaceModule] : []),
+  ],
   // Personal features. Each is registered only on the Personal API.
-  controllers: [AppController, ...(plane === "personal" ? [ProfileController, TailorController, MoneyController, BudgetsController, GoalsController, TasksController, NotesController, CalendarController, VaultController, FreelanceController, NotificationsController] : [])],
+  controllers: [AppController, ...(plane === "personal" ? [ProfileController, TailorController, MoneyController, BudgetsController, GoalsController, TasksController, NotesController, VaultController, FreelanceController, NotificationsController] : [])],
   providers: [
-    ...(plane === "personal" ? [ProfileService, VersionService, MoneyService, BudgetService, GoalService, TaskService, NoteService, CalendarService, VaultService, FreelanceService, NotificationService] : []),
+    ...(plane === "personal" ? [ProfileService, VersionService, MoneyService, BudgetService, GoalService, TaskService, NoteService, VaultService, FreelanceService, NotificationService] : []),
     // The AI gateway: null until ANTHROPIC_API_KEY is set, and AI features then say they aren't set up.
     { provide: AI_CLIENT, useFactory: () => aiFromEnv() },
     entitlementStore,
     { provide: CapabilityService, useFactory: (store: InMemoryEntitlementStore) => new CapabilityService(store), inject: [ENTITLEMENT_STORE] },
+    // Global per-IP throttler. Runs AFTER the AuthGuard registered in IdentityModule, as NestJS calls guards in registration order.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
 export class AppModule {}

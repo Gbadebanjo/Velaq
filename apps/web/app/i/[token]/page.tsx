@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Logo } from "../../_components/SiteHeader";
+import { Logo } from "../../_proto/Logo";
 import { api } from "../../../lib/api";
 import { money } from "../../../lib/money";
 import { InvoicePaper, type PaperBusiness, type PaperInvoice } from "../../app/_freelance/InvoicePaper";
 import { CopyButton } from "./CopyButton";
 
-export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Invoice", robots: { index: false, follow: false } };
+// Public share: re-check the status at most once a minute so "Paid" flips over without pounding the API.
+export const revalidate = 60;
+
+/** The invoice number appears in the browser tab, so the recipient can spot the right one when they have several. */
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return { title: "Invoice · Velaq", robots: { index: false, follow: false } };
+  const r = await api<Shared>("GET", `/v1/shared-invoices/${token}`).catch(() => null);
+  const n = r?.status === 200 ? r.body.invoice.number : null;
+  return { title: n ? `Invoice ${n} · Velaq` : "Invoice · Velaq", robots: { index: false, follow: false } };
+}
 
 interface Shared {
   invoice: PaperInvoice & { shown: string };
