@@ -9,7 +9,7 @@ import { InstallCard } from "../_pwa/InstallCard";
 import { RemindersPanel } from "../_pwa/RemindersPanel";
 import { type ReminderSettings } from "../_pwa/actions";
 
-export const metadata: Metadata = { title: "Me · Velaq" };
+export const metadata: Metadata = { title: "Account · Velaq" };
 export const dynamic = "force-dynamic";
 
 /**

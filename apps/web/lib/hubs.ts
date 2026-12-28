@@ -2,11 +2,11 @@ import type { FeatureView } from "./space";
 
 /** The five tabs of Velaq Personal, as designed. Home is the dashboard; the others open a hub of tiles. */
 export const TABS = [
-  { name: "Home", href: "/app", sub: "" },
-  { name: "Money", href: "/app/money", sub: "Your money in one place" },
-  { name: "Docs", href: "/app/docs", sub: "Documents, notes and your profile" },
-  { name: "Work", href: "/app/work", sub: "Tasks, invoices and opportunities" },
-  { name: "Me", href: "/app/me", sub: "" },
+  { name: "Home", href: "/app", sub: "", icon: "home" },
+  { name: "Finance", href: "/app/money", sub: "Your money in one place", icon: "money" },
+  { name: "Library", href: "/app/docs", sub: "Documents, notes and your profile", icon: "book" },
+  { name: "Business", href: "/app/work", sub: "Tasks, invoices and clients", icon: "ops" },
+  { name: "Account", href: "/app/me", sub: "Plans, security and your assistant", icon: "people" },
 ] as const;
 
 export interface HubItem {

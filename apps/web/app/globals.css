@@ -419,15 +419,15 @@ p { margin: 0; }
 .tile-soon::after { content: "Soon"; position: absolute; top: 14px; right: 14px; font-size: 0.7rem; font-weight: 700; color: var(--muted); background: var(--tint); padding: 2px 8px; border-radius: 999px; }
 
 /* Plain pages inside the app */
-.page { max-width: 760px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.page { max-width: 760px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .page-title { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
-.panel { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 12px; }
-.panel h2 { font-size: 1.05rem; font-weight: 700; }
-.details { margin: 0; display: grid; gap: 10px; }
-.details div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; }
-.details dt { color: var(--muted); }
+.panel { background: var(--surface, var(--bg)); border-radius: 16px; padding: 24px 26px; display: grid; gap: 14px; }
+.panel h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 2px; }
+.details { margin: 0; display: grid; gap: 12px; }
+.details div { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: baseline; }
+.details dt { color: var(--muted); font-size: 0.92rem; }
 .details dd { margin: 0; font-weight: 600; word-break: break-all; }
-.panel-actions { margin-top: 4px; }
+.panel-actions { margin-top: 8px; }
 .name-form { display: grid; gap: 16px; max-width: 520px; }
 .name-form .btn.block { width: auto; }
 .btn.danger { background: #c4314b; color: #fff; }
