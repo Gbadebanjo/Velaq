@@ -16,27 +16,50 @@ interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
 }
 
-export function Field({ label, name, error, hint, ...input }: FieldProps) {
+export function Field({ label, name, error, hint, onFocus, onBlur, ...input }: FieldProps) {
   const id = useId();
+  const [focused, setFocused] = useState(false);
   const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined;
   return (
-    <div className="field">
+    <div className={`field field-anim${focused ? " is-focused" : ""}${error ? " is-invalid" : ""}`}>
       <label htmlFor={id}>{label}</label>
       {hint ? <p id={`${id}-hint`} className="field-hint">{hint}</p> : null}
-      <input id={id} name={name} aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...input} />
+      <input
+        id={id}
+        name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        onFocus={(e) => { setFocused(true); onFocus?.(e); }}
+        onBlur={(e) => { setFocused(false); onBlur?.(e); }}
+        {...input}
+      />
       {error ? <p id={`${id}-error`} className="field-error">{error}</p> : null}
     </div>
   );
 }
+
+const EYE_OPEN = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+const EYE_OFF = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+    <line x1="1" y1="1" x2="23" y2="23" />
+  </svg>
+);
 
 export function PasswordField({ label, name, error, hint, autoComplete }: {
   label: string; name: string; error?: string; hint?: string; autoComplete: "current-password" | "new-password";
 }) {
   const id = useId();
   const [shown, setShown] = useState(false);
+  const [focused, setFocused] = useState(false);
   const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined;
   return (
-    <div className="field">
+    <div className={`field field-anim${focused ? " is-focused" : ""}${error ? " is-invalid" : ""}`}>
       <label htmlFor={id}>{label}</label>
       {hint ? <p id={`${id}-hint`} className="field-hint">{hint}</p> : null}
       <div className="password-wrap">
@@ -49,9 +72,19 @@ export function PasswordField({ label, name, error, hint, autoComplete }: {
           maxLength={128}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
         />
-        <button type="button" className="password-toggle" onClick={() => setShown((s) => !s)} aria-pressed={shown}>
-          {shown ? "Hide" : "Show"}
+        <button
+          type="button"
+          className="password-toggle"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setShown((s) => !s)}
+          aria-pressed={shown}
+          aria-label={shown ? "Hide password" : "Show password"}
+          title={shown ? "Hide password" : "Show password"}
+        >
+          {shown ? EYE_OFF : EYE_OPEN}
         </button>
       </div>
       {error ? <p id={`${id}-error`} className="field-error">{error}</p> : null}

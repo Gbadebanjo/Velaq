@@ -5,7 +5,7 @@ import { Ic } from "../_proto/Ic";
 const options = [
   { key: "business", title: "Velaq for Business", body: "Payroll, HR, invoices and more for your team", icon: "home", color: "#1263FC", href: null, note: "Joining your company? Use the invitation from your admin." },
   { key: "personal", title: "Velaq Personal", body: "Money, documents and work, free on your phone", icon: "people", color: "#0C7179", href: "/sign-up", note: "" },
-  { key: "marketplace", title: "Velaq Marketplace", body: "Post jobs and gigs as a verified organisation", icon: "store", color: "#B87500", href: null, note: "" },
+  { key: "marketplace", title: "Velaq Marketplace", body: "List your services and find clients as a verified seller", icon: "store", color: "#B87500", href: null, note: "" },
 ] as const;
 
 /** Choose a product, in the design's sign-up style. Velaq Personal is open; the others follow. */

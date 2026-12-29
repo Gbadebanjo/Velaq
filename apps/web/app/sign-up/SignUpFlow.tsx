@@ -9,7 +9,7 @@ import { Ic } from "../_proto/Ic";
 const CHOICES = [
   { k: "business", t: "Run my business", d: "Payroll, HR, invoices and more for your team", i: "home", c: "#1263FC" },
   { k: "personal", t: "Manage my own money and work", d: "Velaq Personal, free on your phone", i: "people", c: "#0C7179" },
-  { k: "marketplace", t: "Hire on the Marketplace", d: "Post jobs and gigs as a verified organisation", i: "store", c: "#B87500" },
+  { k: "marketplace", t: "Sell on the Marketplace", d: "List your services and find clients as a verified seller", i: "store", c: "#B87500" },
 ] as const;
 const COUNTRIES = [["NG", "Nigeria · NGN"], ["GH", "Ghana · GHS"], ["KE", "Kenya · KES"], ["ZA", "South Africa · ZAR"], ["GB", "United Kingdom · GBP"], ["EU", "Eurozone · EUR"], ["CA", "Canada · CAD"], ["US", "United States · USD"]];
 

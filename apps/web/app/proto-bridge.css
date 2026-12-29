@@ -17,24 +17,13 @@
 .p-app .p-tb > span:focus-visible, .p-app .p-wsub span:focus-visible, .p-app [role="button"]:focus-visible, .p-app [role="checkbox"]:focus-visible { outline: 2px solid var(--p-link); outline-offset: 2px; }
 .p-app a.p-fab { position: fixed !important; text-decoration: none; z-index: 30; }
 .p-app a.p-card, .p-app a.p-h2-tile, .p-app a.p-h2-tip, .p-app .p-h2-qa a { color: inherit; text-decoration: none; }
-.p-app a.p-card:hover { box-shadow: 0 8px 20px rgba(10, 39, 75, .08); }
 .p-app .p-h2-qa > span { position: relative; }
 .p-soon-tip { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); white-space: nowrap; font: 600 11px Inter; font-style: normal; background: #0a274b; color: #fff; padding: 5px 9px; border-radius: 8px; z-index: 5; }
 .p-root .p-tierb.p-soon { background: var(--p-surface-subtle); color: var(--p-text-muted); border: 1px solid var(--p-border); }
 .p-root .p-h2-task .p-late { color: var(--p-danger); font-weight: 600; }
 
-/* Phones: the prototype's own small-screen layout (tabs along the bottom), at a comfortable size */
-@media (max-width: 700px) {
-  .p-app #p-pscreen.p-ph.p-webapp { height: 100dvh !important; }
-  .p-app #p-pscreen.p-webapp .p-tb { position: sticky; bottom: 0; z-index: 20; background: var(--p-surface); padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; }
-  .p-app a.p-fab { bottom: calc(84px + env(safe-area-inset-bottom)) !important; right: 18px !important; }
-  .p-app #p-pscreen.p-webapp .p-ct { padding: 14px 14px 90px !important; }
-  .p-app #p-pscreen.p-webapp .p-hd { padding: 14px 16px 8px !important; }
-  .p-app #p-pscreen.p-webapp .p-hd h5 { font-size: 20px !important; line-height: 26px !important; }
-  .p-app #p-pscreen.p-webapp .p-h2-qa { grid-template-columns: repeat(4, 1fr); }
-  .p-app #p-pscreen.p-webapp .p-h2-tiles { grid-template-columns: 1fr 1fr; }
-  .p-app .p-ph { font-size: 13px; line-height: 18px; }
-}
+/* Mobile base size — the structured mobile block further down handles the layout. */
+.p-app .p-ph { font-size: 13px; line-height: 18px; }
 
 
 /* ---- Feature pages inside the frame read at a normal size ----------------------------------- */
@@ -55,8 +44,18 @@
 .p-ob-form .field input:not([type="checkbox"]), .p-ob-form .field select {
   width: 100%; height: 48px; border: 1.5px solid var(--p-border-strong); border-radius: 14px; padding: 0 14px;
   font: 400 15px Inter; color: var(--p-text); background: var(--p-surface); box-sizing: border-box;
+  transition: border-color .2s ease, box-shadow .22s ease, transform .2s ease;
+  will-change: box-shadow, transform;
 }
-.p-ob-form .field input:focus, .p-ob-form .field select:focus { outline: none; border-color: var(--p-link); box-shadow: 0 0 0 4px var(--p-primary-subtle); }
+.p-ob-form .field input:hover:not(:focus), .p-ob-form .field select:hover:not(:focus) { border-color: var(--p-text-secondary); }
+.p-ob-form .field input:focus, .p-ob-form .field select:focus {
+  outline: none; border-color: var(--p-link);
+  box-shadow: 0 0 0 4px var(--p-primary-subtle), 0 6px 14px rgba(18, 99, 252, .12);
+  transform: translateY(-1px);
+}
+/* Label smoothly picks up accent colour when its field is focused. */
+.p-ob-form .field > label { transition: color .2s ease; }
+.p-ob-form .field:has(input:focus) > label, .p-ob-form .field:has(select:focus) > label { color: var(--p-link); }
 .p-ob-form .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .p-ob-form .field-hint { font: 400 12.5px Inter; color: var(--p-text-muted); margin-top: 6px; }
 .p-ob-form .field-error { font: 500 12.5px Inter; color: var(--p-danger); margin-top: 6px; }
@@ -76,14 +75,84 @@
 .p-ob-form .form-notice { background: var(--p-success-subtle); color: var(--p-success); }
 .p-ob-form .otp, .p-ob-form .otp-boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .p-ob-form .otp-box, .p-ob-form .otp input { height: 54px; text-align: center; font: 700 20px 'DM Sans'; border-radius: 14px; }
-.p-ob-form .pw-wrap, .p-ob-form .password-field { position: relative; }
-.p-ob-form .pw-toggle, .p-ob-form .password-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--p-link); font: 600 13px Inter; cursor: pointer; }
+/* Password wrap: a grid so the button centres with the input without us hand-computing a top offset. */
+.p-ob-form .pw-wrap, .p-ob-form .password-field, .p-ob-form .password-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.p-ob-form .password-wrap > input { grid-column: 1 / -1; grid-row: 1; }
+.p-ob-form .pw-toggle,
+.p-ob-form .password-toggle {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  margin-right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--p-text-muted);
+  cursor: pointer;
+  z-index: 2;
+  position: relative;
+  transition: background-color .15s ease, color .15s ease, transform .12s ease;
+}
+.p-ob-form .pw-toggle:hover, .p-ob-form .password-toggle:hover {
+  background: color-mix(in srgb, var(--p-link) 12%, var(--p-surface));
+  color: var(--p-link);
+}
+.p-ob-form .pw-toggle[aria-pressed="true"], .p-ob-form .password-toggle[aria-pressed="true"] {
+  color: var(--p-link);
+}
+.p-ob-form .pw-toggle:active, .p-ob-form .password-toggle:active { transform: scale(0.92); }
+.p-ob-form .pw-toggle:focus-visible, .p-ob-form .password-toggle:focus-visible {
+  outline: 2px solid var(--p-link);
+  outline-offset: 2px;
+}
+.p-ob-form .pw-toggle svg, .p-ob-form .password-toggle svg { display: block; }
 .p-ob-form .p-curpick.p-fullw { width: 100%; }
 .p-ob-form .p-curpick select { height: 46px; }
 .p-auth .p-ob-form h2 { color: var(--p-text); }
 @media (max-width: 480px) { .p-ob-form .field-pair { grid-template-columns: 1fr; } }
-.p-ob-form .password-wrap { position: relative; }
-.p-ob-form .password-wrap input { padding-right: 70px; }
+/* Force padding-right so the eye button never sits over the typed text. */
+.p-ob-form .field .password-wrap input:not([type="checkbox"]) { padding-right: 52px; }
+
+/* ---- Animated field (pure CSS — no runtime JS needed for the focus state) ------------------ */
+/* The label sits above the input and changes colour on focus. The input lifts 1px, the border picks
+   up the accent and a soft blue ring expands. Everything is a CSS transition, so hydration is not a
+   prerequisite and the CSP that forbids 'unsafe-eval' is respected. */
+.p-ob-form .field.field-anim { margin-bottom: 14px; transition: transform .22s cubic-bezier(.2,.7,.2,1); }
+.p-ob-form .field.field-anim.is-focused { transform: translateY(-1px); }
+.p-ob-form .field.field-anim > label {
+  display: block;
+  font: 600 13px Inter;
+  color: var(--p-text-secondary);
+  margin-bottom: 6px;
+  transition: color .18s ease;
+}
+.p-ob-form .field.field-anim.is-focused > label { color: var(--p-link); }
+.p-ob-form .field.field-anim.is-invalid > label { color: var(--p-danger); }
+.p-ob-form .field.field-anim input:not([type="checkbox"]) {
+  transition: border-color .2s ease, box-shadow .24s ease;
+}
+.p-ob-form .field.field-anim.is-focused input:not([type="checkbox"]) {
+  border-color: var(--p-link);
+  box-shadow: 0 0 0 4px var(--p-primary-subtle), 0 10px 22px rgba(18, 99, 252, .14);
+}
+.p-ob-form .field.field-anim.is-invalid input:not([type="checkbox"]) { border-color: var(--p-danger); }
+.p-ob-form .field.field-anim.is-invalid.is-focused input:not([type="checkbox"]) { box-shadow: 0 0 0 4px var(--p-danger-subtle); }
+/* Autofill in dark mode: keep input text readable, keep the surface colour on the inset shadow. */
+.p-ob-form .field.field-anim input:-webkit-autofill {
+  -webkit-text-fill-color: var(--p-text);
+  box-shadow: 0 0 0 1000px var(--p-surface) inset;
+}
 .p-ob-form .otp-label { display: block; font: 600 13px Inter; color: var(--p-text-secondary); margin-bottom: 8px; }
 .p-ob-form .otp-box { border: 1.5px solid var(--p-border-strong); background: var(--p-surface); color: var(--p-text); display: grid; place-items: center; }
 .p-ob-form .otp-box.filled { border-color: var(--p-link); }
@@ -93,14 +162,7 @@
 .p-ob-form .btn.ghost:not(.resend-btn) { display: block; width: 100%; height: 46px; margin-top: 8px; border: 1.5px solid var(--p-border-strong); border-radius: 99px; color: var(--p-text); background: var(--p-surface); font: 600 14px 'DM Sans'; }
 .p-app h6 a { text-decoration: none; color: var(--p-text-muted); font-weight: 500; }
 .p-app #p-pscreen.p-ph.p-webapp { width: 100% !important; }
-.p-app .p-wsub span { display: block; text-align: left; }
-@media (max-width: 700px) {
-  /* Phone tab bar as in the phone design: five tabs side by side, icon above label */
-  .p-app #p-pscreen.p-webapp .p-tb { overflow: visible !important; justify-content: space-around !important; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important; }
-  .p-app #p-pscreen.p-webapp .p-tb > span { flex: 1; flex-direction: column !important; gap: 3px !important; padding: 6px 2px !important; font-size: 11px; align-items: center; box-shadow: none !important; }
-  .p-app #p-pscreen.p-webapp .p-tb > span.p-on { background: var(--p-primary-subtle) !important; }
-}
-.p-app #p-pscreen .p-tb .p-wsub span { display: block !important; text-align: left; }
+.p-app .p-wsub a { display: block; text-align: left; }
 
 /* Lightweight auth page header — replaces the 31KB marketing nav on sign-in/sign-up/forgot/reset. */
 .p-root .p-auth-hd {
@@ -108,18 +170,20 @@
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px clamp(16px, 4vw, 40px);
   gap: 16px;
-  background: color-mix(in srgb, var(--p-bg) 90%, transparent);
+  background: color-mix(in srgb, var(--p-bg) 94%, transparent);
   backdrop-filter: saturate(140%) blur(10px);
   -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--p-border);
 }
-.p-root .p-auth-hd-brand { display: inline-flex; align-items: center; text-decoration: none; }
-.p-root .p-auth-hd-brand img { display: block; height: 32px; width: auto; }
+.p-root .p-auth-hd-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.p-root .p-auth-hd-mark { display: inline-flex; width: 26px; height: 20px; align-items: center; justify-content: center; }
+.p-root .p-auth-hd-mark svg { width: 100%; height: 100%; display: block; }
+.p-root .p-auth-hd-word { font: 700 20px 'DM Sans', Inter, sans-serif; color: var(--p-text); letter-spacing: -0.015em; line-height: 1; }
 .p-root .p-auth-hd-r { display: inline-flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
 .p-root .p-auth-hd-r .p-wb { text-decoration: none; white-space: nowrap; }
 @media (max-width: 480px) {
   .p-root .p-auth-hd { padding: 10px 14px; }
-  .p-root .p-auth-hd-brand img { height: 26px; }
+  .p-root .p-auth-hd-mark { width: 22px; height: 17px; }
+  .p-root .p-auth-hd-word { font-size: 17px; }
 }
 
 /* The new lightweight auth header is ~60px, not the original marketing nav's 121px.
@@ -312,27 +376,181 @@
 .p-app .p-prof-out { color: var(--p-danger) !important; }
 .p-app .p-prof-out svg { color: var(--p-danger) !important; }
 
-/* Home hero band: flat solid brand blue, no gradient. */
+/* =============================================================================================
+   Mobile-first spacing, surfaces and tile sizing. Base rules target phones (360–480px),
+   then a @media (min-width: 701px) block adds the desktop layout.
+   Rules in this block take priority over the fragmented legacy @media blocks above (which
+   target @media max-width: 700px). Keep new mobile work in THIS block.
+   ============================================================================================= */
+
+/* Home hero band: flat solid brand blue, no gradient. Tighter padding on phones. */
 .p-app .p-h2-hero {
   background: var(--p-primary) !important;
   background-image: none !important;
+  padding: 14px !important;
+  border-radius: 16px !important;
 }
 
-/* Top bar: no hairline border — the sidebar/content colour contrast carries the eye. */
+/* Tile cards on the home hub pages lose the 1px border; a soft resting shadow against the subtle
+   page background does the lifting instead. Rounded 14px feels less chunky on phones. */
+.p-app .p-h2-tile,
+.p-app .p-h2c,
+.p-app .p-card,
+.p-app #p-pscreen.p-webapp .p-ct > .page .panel {
+  border: 0 !important;
+  background: var(--p-surface) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 20px rgba(10, 39, 75, 0.08) !important;
+  transition: box-shadow .18s ease, transform .18s ease !important;
+}
+.p-app a.p-card:hover,
+.p-app a.p-h2-tile:hover,
+.p-app .p-h2c:hover,
+.p-app .p-root .p-h2-tile:hover {
+  box-shadow: 0 16px 36px rgba(10, 39, 75, 0.14) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Quick-action buttons across the home: stack as 3 across on phones so each tap target is ≥96px. */
+.p-app #p-pscreen.p-webapp .p-h2-qa { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+.p-app #p-pscreen.p-webapp .p-h2-tiles { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+
+/* Top bar and content area — mobile defaults. */
 .p-app #p-pscreen.p-webapp .p-hd {
   border-bottom: 0 !important;
-  padding: 22px 28px 14px !important;
+  padding: 16px 16px 10px !important;
 }
+.p-app #p-pscreen.p-webapp .p-hd h5 { font-size: 20px !important; line-height: 26px !important; }
+.p-app #p-pscreen.p-webapp .p-ct {
+  padding: 16px 16px calc(96px + env(safe-area-inset-bottom)) !important;
+  grid-template-columns: 1fr !important;
+  gap: 12px !important;
+}
+.p-app #p-pscreen.p-webapp .p-ct > .page {
+  max-width: none;
+  margin: 0;
+  gap: 16px !important;
+}
+.p-app #p-pscreen.p-webapp .p-ct > .page .panel { padding: 18px !important; gap: 12px !important; }
+.p-app #p-pscreen.p-webapp .p-ct > .page .details div { grid-template-columns: 1fr !important; gap: 2px !important; }
 
-/* Content container: give pages a bit more top room now that the hairline below the header is gone. */
-.p-app #p-pscreen.p-webapp .p-ct { padding: 24px 28px 28px !important; }
-.p-app #p-pscreen.p-webapp .p-ct > .page { max-width: 820px; margin: 0 auto; }
+/* Account page column: InstallCard, user card, Reminders panel and the tiles grid are siblings
+   of .p-me — space them generously so each reads as its own section. */
+.p-app #p-pscreen.p-webapp .p-ct > .p-me { display: grid !important; gap: 20px !important; }
 
-/* On phones, the sidebar is a horizontal tab bar; hide the structured sidebar pieces. */
-@media (max-width: 700px) {
-  .p-app #p-pscreen.p-webapp .p-wnav-h,
-  .p-app #p-pscreen.p-webapp .p-wfoot { display: none !important; }
-  .p-app #p-pscreen.p-webapp .p-tb { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important; border-right: 0 !important; border-top: 0 !important; background: var(--p-surface) !important; box-shadow: 0 -2px 10px rgba(10, 39, 75, 0.04) !important; flex-direction: row !important; }
-  .p-app #p-pscreen.p-webapp .p-tb .p-wtab { flex: 1; flex-direction: column !important; gap: 3px !important; margin: 0 !important; padding: 6px 2px !important; border-radius: 8px; font-size: 11px !important; align-items: center; justify-content: center; }
-  .p-app #p-pscreen.p-webapp .p-tb .p-wtab > span { font-size: 11px; }
+/* Phone bottom tab bar: sticky, surface-coloured, soft elevation (no hairline). */
+.p-app #p-pscreen.p-webapp .p-tb {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  padding: 6px 6px calc(10px + env(safe-area-inset-bottom)) !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  background: var(--p-surface) !important;
+  box-shadow: 0 -4px 14px rgba(10, 39, 75, 0.06) !important;
+  flex-direction: row !important;
+  justify-content: space-around !important;
+  gap: 0 !important;
+}
+.p-app #p-pscreen.p-webapp .p-tb .p-wlogo,
+.p-app #p-pscreen.p-webapp .p-tb .p-wsub,
+.p-app #p-pscreen.p-webapp .p-tb .p-wsh,
+.p-app #p-pscreen.p-webapp .p-tb .p-wnav-h,
+.p-app #p-pscreen.p-webapp .p-tb .p-wfoot { display: none !important; }
+.p-app #p-pscreen.p-webapp .p-tb .p-wtab {
+  flex: 1;
+  flex-direction: column !important;
+  gap: 3px !important;
+  margin: 0 !important;
+  padding: 6px 4px !important;
+  border-radius: 10px;
+  font: 500 10.5px Inter !important;
+  letter-spacing: 0.01em;
+  align-items: center;
+  justify-content: center;
+  color: var(--p-text-muted);
+  background: transparent !important;
+}
+.p-app #p-pscreen.p-webapp .p-tb .p-wtab svg { color: var(--p-text-muted); width: 22px !important; height: 22px !important; }
+.p-app #p-pscreen.p-webapp .p-tb .p-wtab > span { font: inherit; }
+.p-app #p-pscreen.p-webapp .p-tb .p-wtab.p-on {
+  color: var(--p-link) !important;
+  background: transparent !important;
+  font-weight: 600 !important;
+}
+.p-app #p-pscreen.p-webapp .p-tb .p-wtab.p-on svg { color: var(--p-link); }
+
+/* Floating + button sits above the bottom bar. */
+.p-app a.p-fab { bottom: calc(90px + env(safe-area-inset-bottom)) !important; right: 18px !important; }
+
+/* Grid layout of the app frame on phones: the sidebar becomes the sticky bottom bar, the
+   content is a single column, and the header, content and bar stack top-to-bottom. */
+.p-app #p-pscreen.p-ph.p-webapp {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto 1fr auto !important;
+  height: 100dvh !important;
+}
+.p-app #p-pscreen.p-webapp .p-hd,
+.p-app #p-pscreen.p-webapp .p-ct { grid-column: 1 !important; }
+.p-app #p-pscreen.p-webapp .p-ct { grid-row: 2 !important; overflow-y: auto; }
+.p-app #p-pscreen.p-webapp .p-tb { grid-column: 1 !important; grid-row: 3 !important; }
+
+/* ---------- Desktop layer (≥701px): a persistent sidebar, wider padding, centred pages. ----- */
+@media (min-width: 701px) {
+  .p-app #p-pscreen.p-ph.p-webapp {
+    grid-template-columns: 264px 1fr !important;
+    grid-template-rows: auto 1fr !important;
+  }
+  .p-app #p-pscreen.p-webapp .p-hd { grid-column: 2 !important; grid-row: 1 !important; padding: 22px 28px 14px !important; }
+  .p-app #p-pscreen.p-webapp .p-hd h5 { font-size: 24px !important; line-height: 30px !important; }
+  .p-app #p-pscreen.p-webapp .p-ct {
+    grid-column: 2 !important; grid-row: 2 !important;
+    padding: 24px 28px 28px !important;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+    gap: 14px !important;
+  }
+  .p-app #p-pscreen.p-webapp .p-ct > .page { max-width: 820px; margin: 0 auto; gap: 24px !important; }
+  .p-app #p-pscreen.p-webapp .p-ct > .page .panel { padding: 24px 26px !important; gap: 14px !important; }
+  .p-app #p-pscreen.p-webapp .p-ct > .page .details div { grid-template-columns: 160px 1fr !important; gap: 12px !important; }
+  .p-app #p-pscreen.p-webapp .p-ct > .p-me { max-width: 820px; margin: 0 auto; gap: 28px !important; }
+
+  .p-app #p-pscreen.p-webapp .p-tb {
+    grid-column: 1 !important; grid-row: 1 / 3 !important;
+    position: static;
+    padding: 0 !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    background: var(--p-surface-subtle) !important;
+    box-shadow: none !important;
+  }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wlogo { display: flex !important; }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wsub { display: flex !important; }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wsh { display: block !important; }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wnav-h { display: block !important; }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wfoot { display: block !important; }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wtab {
+    flex: none;
+    flex-direction: row !important;
+    gap: 12px !important;
+    margin: 1px 10px !important;
+    padding: 9px 12px !important;
+    border-radius: 10px;
+    font: 500 13.5px Inter !important;
+    color: var(--p-text-secondary);
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wtab svg { width: 18px !important; height: 18px !important; }
+  .p-app #p-pscreen.p-webapp .p-tb .p-wtab.p-on {
+    background: var(--p-primary-subtle) !important;
+    color: var(--p-link) !important;
+    font-weight: 600 !important;
+  }
+
+  .p-app #p-pscreen.p-webapp .p-h2-qa { grid-template-columns: repeat(6, 1fr) !important; }
+  .p-app #p-pscreen.p-webapp .p-h2-tiles { grid-template-columns: repeat(4, 1fr) !important; }
+  .p-app .p-h2-hero { padding: 20px 22px !important; border-radius: 18px !important; }
+
+  .p-app a.p-fab { bottom: 30px !important; right: 34px !important; }
 }

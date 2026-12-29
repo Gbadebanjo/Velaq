@@ -2,20 +2,23 @@
 
 // Security headers for every HTML response. Images, scripts and styles are kept to self plus the
 // Google Fonts hosts that next/font falls back to. The marketing site at / is static markup.
+// In development Next.js's Fast Refresh runtime calls `new Function(...)` and React DevTools uses
+// `eval`, so 'unsafe-eval' is permitted for dev only; production keeps the strict policy.
+const IS_DEV = process.env.NODE_ENV !== "production";
+const SCRIPT_SRC = IS_DEV
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+  : "script-src 'self' 'unsafe-inline'";
 const SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   {
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      // Inline scripts are needed for the boot script that sets the theme before paint; 'unsafe-inline' here
-      // is restricted to script-src and could be tightened to a nonce once the rest of the app ships without
-      // relying on third-party inline scripts.
-      "script-src 'self' 'unsafe-inline'",
+      SCRIPT_SRC,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob:",
